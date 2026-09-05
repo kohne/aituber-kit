@@ -20,7 +20,11 @@ const SRC_DIR = path.join(process.cwd(), 'src')
 
 // .env.example にのみ存在してよい（コードから直接参照されない）変数。
 // 追加する場合は理由をコメントで明記すること。
-const ALLOWED_UNREFERENCED_IN_CODE: string[] = []
+const ALLOWED_UNREFERENCED_IN_CODE: string[] = [
+  // scripts/Get-LiveId.ps1（配信開始時に現在のライブIDを取得するPowerShell）が
+  // .env から直接読む。AITuberKit のソースからは参照しないため対象外とする。
+  'NEXT_PUBLIC_YOUTUBE_CHANNEL_ID',
+]
 
 function listSourceFiles(dir: string): string[] {
   const entries = fs.readdirSync(dir, { withFileTypes: true })
