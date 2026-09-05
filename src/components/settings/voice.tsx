@@ -114,117 +114,128 @@ const Voice = () => {
       </div>
       <VoiceEngineSelector selectVoice={selectVoice} />
 
-      <div className="border-t border-gray-300 pt-6 my-6">
-        <div className="mb-4 text-xl font-bold">{t('VoiceAdjustment')}</div>
-        {(() => {
-          if (selectVoice === 'koeiromap') {
-            return (
-              <KoeiromapSettings
-                koeiromapKey={koeiromapKey}
-                koeiroParam={koeiroParam}
-              />
-            )
-          } else if (selectVoice === 'voicevox') {
-            return (
-              <VoicevoxSettings
-                selectVoice={selectVoice}
-                voicevoxServerUrl={voicevoxServerUrl}
-                voicevoxSpeaker={voicevoxSpeaker}
-                voicevoxSpeed={voicevoxSpeed}
-                voicevoxPitch={voicevoxPitch}
-                voicevoxIntonation={voicevoxIntonation}
-              />
-            )
-          } else if (selectVoice === 'google') {
-            return <GoogleTTSSettings googleTtsType={googleTtsType} />
-          } else if (selectVoice === 'stylebertvits2') {
-            return (
-              <StyleBertVITS2Settings
-                stylebertvits2ServerUrl={stylebertvits2ServerUrl}
-                stylebertvits2ApiKey={stylebertvits2ApiKey}
-                stylebertvits2ModelId={stylebertvits2ModelId}
-                stylebertvits2Style={stylebertvits2Style}
-                stylebertvits2SdpRatio={stylebertvits2SdpRatio}
-                stylebertvits2Length={stylebertvits2Length}
-              />
-            )
-          } else if (selectVoice === 'aivis_speech') {
-            return (
-              <AivisSpeechSettings
-                selectVoice={selectVoice}
-                aivisSpeechServerUrl={aivisSpeechServerUrl}
-                aivisSpeechSpeaker={aivisSpeechSpeaker}
-                aivisSpeechSpeed={aivisSpeechSpeed}
-                aivisSpeechPitch={aivisSpeechPitch}
-                aivisSpeechTempoDynamics={aivisSpeechTempoDynamics}
-                aivisSpeechIntonationScale={aivisSpeechIntonationScale}
-                aivisSpeechPrePhonemeLength={aivisSpeechPrePhonemeLength}
-                aivisSpeechPostPhonemeLength={aivisSpeechPostPhonemeLength}
-              />
-            )
-          } else if (selectVoice === 'aivis_cloud_api') {
-            return (
-              <AivisCloudApiSettings
-                aivisCloudApiKey={aivisCloudApiKey}
-                aivisCloudModelUuid={aivisCloudModelUuid}
-                aivisCloudUseStyleName={aivisCloudUseStyleName}
-                aivisCloudStyleName={aivisCloudStyleName}
-                aivisCloudStyleId={aivisCloudStyleId}
-                aivisCloudSpeed={aivisCloudSpeed}
-                aivisCloudPitch={aivisCloudPitch}
-                aivisCloudTempoDynamics={aivisCloudTempoDynamics}
-                aivisCloudIntonationScale={aivisCloudIntonationScale}
-                aivisCloudPrePhonemeLength={aivisCloudPrePhonemeLength}
-                aivisCloudPostPhonemeLength={aivisCloudPostPhonemeLength}
-              />
-            )
-          } else if (selectVoice === 'gsvitts') {
-            return (
-              <GsviTtsSettings
-                gsviTtsServerUrl={gsviTtsServerUrl}
-                gsviTtsModelId={gsviTtsModelId}
-                gsviTtsBatchSize={gsviTtsBatchSize}
-                gsviTtsSpeechRate={gsviTtsSpeechRate}
-              />
-            )
-          } else if (selectVoice === 'elevenlabs') {
-            return (
-              <ElevenLabsSettings
-                elevenlabsApiKey={elevenlabsApiKey}
-                elevenlabsVoiceId={elevenlabsVoiceId}
-              />
-            )
-          } else if (selectVoice === 'cartesia') {
-            return (
-              <CartesiaSettings
-                cartesiaApiKey={cartesiaApiKey}
-                cartesiaVoiceId={cartesiaVoiceId}
-              />
-            )
-          } else if (selectVoice === 'openai') {
-            return (
-              <OpenAITTSSettings
-                openaiAPIKey={openaiAPIKey}
-                openaiTTSVoice={openaiTTSVoice}
-                openaiTTSModel={openaiTTSModel}
-                openaiTTSSpeed={openaiTTSSpeed}
-              />
-            )
-          } else if (selectVoice === 'azure') {
-            return (
-              <AzureTTSSettings
-                azureTTSKey={azureTTSKey}
-                azureTTSEndpoint={azureTTSEndpoint}
-                openaiTTSVoice={openaiTTSVoice}
-                openaiTTSSpeed={openaiTTSSpeed}
-              />
-            )
-          }
-        })()}
-      </div>
+      {/* 音声合成なしの場合は調整項目もテスト再生も不要 */}
+      {selectVoice === 'none' ? (
+        <div className="border-t border-gray-300 pt-6 my-6">
+          <div className="my-2 text-sm whitespace-pre-wrap">
+            {t('NoneVoiceInstruction')}
+          </div>
+        </div>
+      ) : (
+        <>
+          <div className="border-t border-gray-300 pt-6 my-6">
+            <div className="mb-4 text-xl font-bold">{t('VoiceAdjustment')}</div>
+            {(() => {
+              if (selectVoice === 'koeiromap') {
+                return (
+                  <KoeiromapSettings
+                    koeiromapKey={koeiromapKey}
+                    koeiroParam={koeiroParam}
+                  />
+                )
+              } else if (selectVoice === 'voicevox') {
+                return (
+                  <VoicevoxSettings
+                    selectVoice={selectVoice}
+                    voicevoxServerUrl={voicevoxServerUrl}
+                    voicevoxSpeaker={voicevoxSpeaker}
+                    voicevoxSpeed={voicevoxSpeed}
+                    voicevoxPitch={voicevoxPitch}
+                    voicevoxIntonation={voicevoxIntonation}
+                  />
+                )
+              } else if (selectVoice === 'google') {
+                return <GoogleTTSSettings googleTtsType={googleTtsType} />
+              } else if (selectVoice === 'stylebertvits2') {
+                return (
+                  <StyleBertVITS2Settings
+                    stylebertvits2ServerUrl={stylebertvits2ServerUrl}
+                    stylebertvits2ApiKey={stylebertvits2ApiKey}
+                    stylebertvits2ModelId={stylebertvits2ModelId}
+                    stylebertvits2Style={stylebertvits2Style}
+                    stylebertvits2SdpRatio={stylebertvits2SdpRatio}
+                    stylebertvits2Length={stylebertvits2Length}
+                  />
+                )
+              } else if (selectVoice === 'aivis_speech') {
+                return (
+                  <AivisSpeechSettings
+                    selectVoice={selectVoice}
+                    aivisSpeechServerUrl={aivisSpeechServerUrl}
+                    aivisSpeechSpeaker={aivisSpeechSpeaker}
+                    aivisSpeechSpeed={aivisSpeechSpeed}
+                    aivisSpeechPitch={aivisSpeechPitch}
+                    aivisSpeechTempoDynamics={aivisSpeechTempoDynamics}
+                    aivisSpeechIntonationScale={aivisSpeechIntonationScale}
+                    aivisSpeechPrePhonemeLength={aivisSpeechPrePhonemeLength}
+                    aivisSpeechPostPhonemeLength={aivisSpeechPostPhonemeLength}
+                  />
+                )
+              } else if (selectVoice === 'aivis_cloud_api') {
+                return (
+                  <AivisCloudApiSettings
+                    aivisCloudApiKey={aivisCloudApiKey}
+                    aivisCloudModelUuid={aivisCloudModelUuid}
+                    aivisCloudUseStyleName={aivisCloudUseStyleName}
+                    aivisCloudStyleName={aivisCloudStyleName}
+                    aivisCloudStyleId={aivisCloudStyleId}
+                    aivisCloudSpeed={aivisCloudSpeed}
+                    aivisCloudPitch={aivisCloudPitch}
+                    aivisCloudTempoDynamics={aivisCloudTempoDynamics}
+                    aivisCloudIntonationScale={aivisCloudIntonationScale}
+                    aivisCloudPrePhonemeLength={aivisCloudPrePhonemeLength}
+                    aivisCloudPostPhonemeLength={aivisCloudPostPhonemeLength}
+                  />
+                )
+              } else if (selectVoice === 'gsvitts') {
+                return (
+                  <GsviTtsSettings
+                    gsviTtsServerUrl={gsviTtsServerUrl}
+                    gsviTtsModelId={gsviTtsModelId}
+                    gsviTtsBatchSize={gsviTtsBatchSize}
+                    gsviTtsSpeechRate={gsviTtsSpeechRate}
+                  />
+                )
+              } else if (selectVoice === 'elevenlabs') {
+                return (
+                  <ElevenLabsSettings
+                    elevenlabsApiKey={elevenlabsApiKey}
+                    elevenlabsVoiceId={elevenlabsVoiceId}
+                  />
+                )
+              } else if (selectVoice === 'cartesia') {
+                return (
+                  <CartesiaSettings
+                    cartesiaApiKey={cartesiaApiKey}
+                    cartesiaVoiceId={cartesiaVoiceId}
+                  />
+                )
+              } else if (selectVoice === 'openai') {
+                return (
+                  <OpenAITTSSettings
+                    openaiAPIKey={openaiAPIKey}
+                    openaiTTSVoice={openaiTTSVoice}
+                    openaiTTSModel={openaiTTSModel}
+                    openaiTTSSpeed={openaiTTSSpeed}
+                  />
+                )
+              } else if (selectVoice === 'azure') {
+                return (
+                  <AzureTTSSettings
+                    azureTTSKey={azureTTSKey}
+                    azureTTSEndpoint={azureTTSEndpoint}
+                    openaiTTSVoice={openaiTTSVoice}
+                    openaiTTSSpeed={openaiTTSSpeed}
+                  />
+                )
+              }
+            })()}
+          </div>
 
-      {/* カスタムテキスト入力と統合テストボタン */}
-      <TestVoiceSection selectVoice={selectVoice} />
+          {/* カスタムテキスト入力と統合テストボタン */}
+          <TestVoiceSection selectVoice={selectVoice} />
+        </>
+      )}
     </div>
   )
 }

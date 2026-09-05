@@ -40,6 +40,7 @@ export const VoiceEngineSelector = ({
           <option value="cartesia">{t('UsingCartesia')}</option>
           <option value="openai">{t('UsingOpenAITTS')}</option>
           <option value="azure">{t('UsingAzureTTS')}</option>
+          <option value="none">{t('UsingNoneVoice')}</option>
         </select>
       </div>
     </>

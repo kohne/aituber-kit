@@ -508,6 +508,8 @@
   "OpenAITTSSpeed": "話速",
   "UsingAzureTTS": "Azure OpenAIを使用する",
   "AzureTTSInfo": "Azure OpenAIを使用しています。多言語に対応可能です。",
+  "UsingNoneVoice": "音声合成なし（吹き出しのみ）",
+  "NoneVoiceInstruction": "音声合成を行いません。キャラクターは発話せず、応答テキストが画面の吹き出しにのみ表示されます。\n吹き出しを表示するには、「表示」設定の「アシスタントのテキストを表示する」をオンにしてください。",
   "SendMessage": {
     "title": "AITuberKit 外部アダプター",
     "directSendTitle": "AIキャラにそのまま発言させる",

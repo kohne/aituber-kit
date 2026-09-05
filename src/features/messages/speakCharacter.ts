@@ -130,6 +130,12 @@ async function synthesizeVoice(
     return null
   }
 
+  // 音声合成なしモード。null を返すと再生キューへの登録がスキップされ、
+  // 吹き出し（AssistantText）は chatLog 由来なのでテキストだけが表示される。
+  if (voiceType === 'none') {
+    return null
+  }
+
   try {
     switch (voiceType) {
       case 'koeiromap':
@@ -536,6 +542,8 @@ export const testVoice = async (voiceType: AIVoice, customText?: string) => {
     cartesia: 'Cartesiaを使用します',
     openai: 'OpenAI TTSを使用します',
     azure: 'Azure TTSを使用します',
+    // 音声合成なしのためテスト再生はUIから呼ばれないが、型の網羅性のために定義する
+    none: '音声合成は行われません',
   }
 
   const message = customText || defaultMessages[voiceType]

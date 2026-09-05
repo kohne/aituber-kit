@@ -115,6 +115,8 @@ export type AIVoice =
   | 'cartesia'
   | 'openai'
   | 'azure'
+  // 音声合成を行わない（吹き出しのテキスト表示のみ）
+  | 'none'
 
 export type Language = (typeof LANGUAGES)[number]
 
