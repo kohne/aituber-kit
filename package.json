@@ -133,6 +133,9 @@
   },
   "overrides": {
     "glob": "$glob",
+    "next": {
+      "sharp": "^0.35.5"
+    },
     "node-fetch": "^2.7.0",
     "postcss": "$postcss",
     "rimraf": "^6.1.2",
