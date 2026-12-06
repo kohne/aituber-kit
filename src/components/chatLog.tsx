@@ -1,5 +1,5 @@
 import Image from 'next/image'
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { memo, useEffect, useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { EMOTIONS } from '@/features/messages/messages'
 
@@ -313,7 +313,7 @@ const GlassChatLog = () => {
   )
 }
 
-const GlassChat = ({
+const GlassChat = memo(function GlassChat({
   index,
   role,
   message,
@@ -329,7 +329,7 @@ const GlassChat = ({
   characterName: string
   userName?: string
   userDisplayName: string
-}) => {
+}) {
   const { t } = useTranslation()
   const showThinkingText = settingsStore((s) => s.showThinkingText)
   const [isLocalExpanded, setIsLocalExpanded] = useState(false)
@@ -398,9 +398,9 @@ const GlassChat = ({
       </div>
     </div>
   )
-}
+})
 
-const GlassChatImage = ({
+const GlassChatImage = memo(function GlassChatImage({
   role,
   imageUrl,
   characterName,
@@ -408,7 +408,7 @@ const GlassChatImage = ({
   role: string
   imageUrl: string
   characterName: string
-}) => {
+}) {
   const isUser = role === 'user'
 
   return (
@@ -424,7 +424,7 @@ const GlassChatImage = ({
       />
     </div>
   )
-}
+})
 
 const ClassicChatLog = () => {
   const chatLogRef = useRef<HTMLDivElement>(null)
@@ -515,7 +515,7 @@ const ClassicChatLog = () => {
   )
 }
 
-const ClassicChat = ({
+const ClassicChat = memo(function ClassicChat({
   index,
   role,
   message,
@@ -531,7 +531,7 @@ const ClassicChat = ({
   characterName: string
   userName?: string
   userDisplayName: string
-}) => {
+}) {
   const { t } = useTranslation()
   const showThinkingText = settingsStore((s) => s.showThinkingText)
   const [isLocalExpanded, setIsLocalExpanded] = useState(false)
@@ -598,9 +598,9 @@ const ClassicChat = ({
       )}
     </div>
   )
-}
+})
 
-const ClassicChatImage = ({
+const ClassicChatImage = memo(function ClassicChatImage({
   role,
   imageUrl,
   characterName,
@@ -608,7 +608,7 @@ const ClassicChatImage = ({
   role: string
   imageUrl: string
   characterName: string
-}) => {
+}) {
   const offsetX = role === 'user' ? 'pl-16 sm:pl-40' : 'pr-16 sm:pr-40'
 
   return (
@@ -622,4 +622,4 @@ const ClassicChatImage = ({
       />
     </div>
   )
-}
+})
