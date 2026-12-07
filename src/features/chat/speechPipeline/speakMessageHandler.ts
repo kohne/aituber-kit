@@ -74,6 +74,7 @@ export const alignDisplayMessagesToSpeech = (
 export type SpeakMessageOptions = {
   speechSessionId?: string
   displayMessage?: string
+  filterLinksForSpeech?: boolean
 }
 
 export const speakMessageHandler = async (
@@ -86,13 +87,14 @@ export const speakMessageHandler = async (
       : (speechSessionIdOrOptions ?? {})
   const sessionId = options.speechSessionId || generateMessageId()
   const writer = new NormalizedMessageLogWriter()
-  const createSegmenter = () =>
+  const createSegmenter = (filterLinksForSpeech = false) =>
     new SpeechSegmenter({
+      filterLinksForSpeech,
       firstSpeechCommaMinChars: getFirstSpeechCommaMinChars(
         settingsStore.getState().selectVoice
       ),
     })
-  const speechSegmenter = createSegmenter()
+  const speechSegmenter = createSegmenter(options.filterLinksForSpeech)
   const normalizedDisplayMessage = options.displayMessage?.trim()
   const hasSeparateDisplayMessage =
     normalizedDisplayMessage !== undefined &&

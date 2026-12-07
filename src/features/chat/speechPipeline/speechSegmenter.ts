@@ -1,4 +1,5 @@
 import { SegmenterEvent } from './types'
+import { SpeechLinkFilter } from './speechLinkFilter'
 import {
   extractEmotion,
   extractMotionTag,
@@ -14,6 +15,7 @@ const DEFAULT_COMMA_MIN_CHARS = 10
 export type SpeechSegmenterOptions = {
   /** 読点より前の最小文字数。低遅延TTSでは5（読点込み6文字）を指定する。 */
   firstSpeechCommaMinChars?: number
+  filterLinksForSpeech?: boolean
 }
 
 const SHORT_FIRST_SEGMENT_VOICES = new Set([
@@ -57,10 +59,12 @@ export class SpeechSegmenter {
   private awaitingLangLine = false
   private hasEmittedSpeech = false
   private readonly firstSpeechCommaMinChars: number
+  private readonly linkFilter?: SpeechLinkFilter
 
   constructor(options: SpeechSegmenterOptions = {}) {
     this.firstSpeechCommaMinChars =
       options.firstSpeechCommaMinChars ?? DEFAULT_COMMA_MIN_CHARS
+    if (options.filterLinksForSpeech) this.linkFilter = new SpeechLinkFilter()
   }
 
   push(chunk: string): SegmenterEvent[] {
@@ -82,10 +86,10 @@ export class SpeechSegmenter {
       // 保留していたバッククォート断片を通常テキストとして確定
       if (this.displayHold) {
         events.push({ kind: 'display', text: this.displayHold })
-        this.speechBuffer += this.displayHold
+        this.appendSpeechText(this.displayHold)
         this.displayHold = ''
       }
-      this.drainSentences(events, { force: true })
+      this.flushSpeech(events)
     } else {
       // ストリームがコードブロック内で終端した場合はコードとして確定（現行踏襲）
       this.emitCode(events, this.codeBuffer)
@@ -109,10 +113,10 @@ export class SpeechSegmenter {
       const before = combined.slice(0, delimiterIndex)
       if (before) {
         events.push({ kind: 'display', text: before })
-        this.speechBuffer += before
+        this.appendSpeechText(before)
       }
       // コードブロック直前の未確定文は発話として強制確定する（D2の修正）
-      this.drainSentences(events, { force: true })
+      this.flushSpeech(events)
       this.mode = 'code'
       this.codeBuffer = ''
       this.awaitingLangLine = true
@@ -127,10 +131,19 @@ export class SpeechSegmenter {
 
     if (displayText) {
       events.push({ kind: 'display', text: displayText })
-      this.speechBuffer += displayText
+      this.appendSpeechText(displayText)
       this.drainSentences(events)
     }
     return ''
+  }
+
+  private appendSpeechText(text: string) {
+    this.speechBuffer += this.linkFilter?.push(text) ?? text
+  }
+
+  private flushSpeech(events: SegmenterEvent[]) {
+    this.speechBuffer += this.linkFilter?.push('', true) ?? ''
+    this.drainSentences(events, { force: true })
   }
 
   /** codeモード: 作業領域を消費し、残余（textモードで処理すべき分）を返す */

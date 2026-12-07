@@ -60,6 +60,7 @@ export const processAIResponse = async (
   const { failed } = await consumeStream(
     stream.getReader(),
     new SpeechSegmenter({
+      filterLinksForSpeech: true,
       firstSpeechCommaMinChars: getFirstSpeechCommaMinChars(
         settingsStore.getState().selectVoice
       ),

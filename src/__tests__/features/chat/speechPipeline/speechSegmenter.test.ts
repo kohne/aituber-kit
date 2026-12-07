@@ -153,6 +153,49 @@ describe('SpeechSegmenter', () => {
     })
   })
 
+  describe('参照リンクの読み上げ', () => {
+    const citation =
+      '([help.openai.com](https://help.openai.com/en/articles/20001274-chatgpt-voice?utm_source=openai))'
+
+    it.each([false, true])(
+      '参照リンクを表示に残し、発話から除く（1文字ずつの受信: %s）',
+      (splitChunks) => {
+        const seg = new SpeechSegmenter({ filterLinksForSpeech: true })
+        const text = `設定を確認できますよ。${citation}次の文です。`
+        const first = seg.push('設定を確認できますよ。(')
+        expect(speeches(first).map((event) => event.text)).toEqual([
+          '設定を確認できますよ。',
+        ])
+        const rest = text.slice('設定を確認できますよ。('.length)
+        const events = [
+          ...first,
+          ...pushAll(seg, splitChunks ? rest.split('') : [rest]),
+          ...seg.flush(),
+        ]
+        expect(displays(events)).toBe(text)
+        expect(speeches(events).map((event) => event.text)).toEqual([
+          '設定を確認できますよ。',
+          '次の文です。',
+        ])
+      }
+    )
+
+    it('文中のリンクはラベルを読み上げる', () => {
+      const seg = new SpeechSegmenter({ filterLinksForSpeech: true })
+      const text =
+        '[happy]詳しくは[音声モードのヘルプ](https://help.openai.com/)を見てね。'
+      const events = [...pushAll(seg, text.split('')), ...seg.flush()]
+
+      expect(displays(events)).toBe(text)
+      expect(speeches(events)).toEqual([
+        expect.objectContaining({
+          emotionTag: '[happy]',
+          text: '詳しくは音声モードのヘルプを見てね。',
+        }),
+      ])
+    })
+  })
+
   describe('感情タグ・モーションタグ', () => {
     it('感情タグを抽出して発話イベントに付与する', () => {
       const seg = new SpeechSegmenter()
