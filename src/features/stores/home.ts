@@ -151,6 +151,7 @@ const homePersistStorage: StateStorage = {
 
 // 更新の一時的なバッファリングを行うための変数
 let saveDebounceTimer: ReturnType<typeof setTimeout> | null = null
+let serverChatLogSaveDenied = false
 const SAVE_DEBOUNCE_DELAY = 2000 // 2秒
 let lastSavedLogLength = 0 // 最後に保存したログの長さを記録
 // 履歴削除後に次回保存で新規ファイルを作成するかどうかを示すフラグ
@@ -296,6 +297,8 @@ const homeStore = create<HomeState>()(
 
 // chatLogの変更を監視して差分を保存
 homeStore.subscribe((state, prevState) => {
+  if (serverChatLogSaveDenied) return
+
   if (state.chatLog !== prevState.chatLog && state.chatLog.length > 0) {
     if (lastSavedLogLength > state.chatLog.length) {
       resetSaveState()
@@ -306,6 +309,8 @@ homeStore.subscribe((state, prevState) => {
     }
 
     saveDebounceTimer = setTimeout(async () => {
+      if (serverChatLogSaveDenied) return
+
       // 新規追加 or 更新があったメッセージだけを抽出
       const newMessagesToSave = state.chatLog.filter(
         (msg, idx) =>
@@ -339,6 +344,8 @@ homeStore.subscribe((state, prevState) => {
           messagesWithEmbedding = processedMessages
         }
 
+        if (serverChatLogSaveDenied) return
+
         logger.log(`Saving ${messagesWithEmbedding.length} new messages...`)
 
         if (typeof fetch !== 'function') {
@@ -356,7 +363,7 @@ homeStore.subscribe((state, prevState) => {
             isNewFile: shouldCreateNewFile,
           }),
         })
-          .then((response) => {
+          .then(async (response) => {
             if (response.ok) {
               lastSavedLogLength = state.chatLog.length
               // 新規ファイルが作成された場合はフラグをリセット
@@ -365,9 +372,21 @@ homeStore.subscribe((state, prevState) => {
                 'Messages saved successfully. New saved length:',
                 lastSavedLogLength
               )
-            } else {
-              logger.error('Failed to save chat log:', response.statusText)
+              return
             }
+
+            if (response.status === 403) {
+              const data = (await response.json().catch(() => null)) as {
+                errorCode?: string
+              } | null
+              if (data?.errorCode === 'ServerSecretAccessDenied') {
+                serverChatLogSaveDenied = true
+                logger.log('Server chat log saving is disabled for this page.')
+                return
+              }
+            }
+
+            logger.error('Failed to save chat log:', response.statusText)
           })
           .catch((error) => {
             logger.error('チャットログの保存中にエラーが発生しました:', error)

@@ -72,4 +72,57 @@ describe('homeStore persistence debounce', () => {
       expect.stringContaining('"content":"abc"')
     )
   })
+
+  it('keeps browser history and stops server saves after access is denied', async () => {
+    const fetchMock = jest.mocked(fetch)
+    fetchMock.mockResolvedValueOnce({
+      ok: false,
+      status: 403,
+      statusText: 'Forbidden',
+      json: async () => ({ errorCode: 'ServerSecretAccessDenied' }),
+    } as Response)
+    const errorSpy = jest.spyOn(console, 'error').mockImplementation(() => {})
+    const homeStore = require('@/features/stores/home').default
+
+    homeStore.getState().upsertMessage({ role: 'user', content: 'hello' })
+    await jest.advanceTimersByTimeAsync(2000)
+
+    homeStore.getState().upsertMessage({ role: 'assistant', content: 'hi' })
+    await jest.advanceTimersByTimeAsync(2000)
+
+    expect(fetchMock).toHaveBeenCalledTimes(1)
+    expect(errorSpy).not.toHaveBeenCalled()
+    expect(JSON.parse(localStorage.getItem(storageKey)!).state.chatLog).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({ content: 'hello' }),
+        expect.objectContaining({ content: 'hi' }),
+      ])
+    )
+  })
+
+  it('reports other save errors and retries when the chat changes', async () => {
+    const fetchMock = jest.mocked(fetch)
+    fetchMock.mockResolvedValueOnce({
+      ok: false,
+      status: 403,
+      statusText: 'Forbidden',
+      json: async () => {
+        throw new SyntaxError('Expected JSON')
+      },
+    } as Response)
+    const errorSpy = jest.spyOn(console, 'error').mockImplementation(() => {})
+    const homeStore = require('@/features/stores/home').default
+
+    homeStore.getState().upsertMessage({ role: 'user', content: 'hello' })
+    await jest.advanceTimersByTimeAsync(2000)
+
+    homeStore.getState().upsertMessage({ role: 'assistant', content: 'hi' })
+    await jest.advanceTimersByTimeAsync(2000)
+
+    expect(errorSpy).toHaveBeenCalledWith(
+      'Failed to save chat log:',
+      'Forbidden'
+    )
+    expect(fetchMock).toHaveBeenCalledTimes(2)
+  })
 })
