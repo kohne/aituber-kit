@@ -5,6 +5,10 @@ const nextConfig = {
   reactStrictMode: true,
   // next devがAGENTS.mdへ説明を自動で書き足すのを止める
   agentRules: false,
+  allowedDevOrigins: (process.env.AITUBERKIT_ALLOWED_DEV_ORIGINS || '')
+    .split(',')
+    .map((hostname) => hostname.trim())
+    .filter(Boolean),
   assetPrefix: process.env.BASE_PATH || '',
   basePath: process.env.BASE_PATH || '',
   trailingSlash: true,
