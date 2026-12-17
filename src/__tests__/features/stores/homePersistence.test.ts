@@ -109,7 +109,7 @@ describe('homeStore persistence debounce', () => {
       json: async () => {
         throw new SyntaxError('Expected JSON')
       },
-    } as Response)
+    } as unknown as Response)
     const errorSpy = jest.spyOn(console, 'error').mockImplementation(() => {})
     const homeStore = require('@/features/stores/home').default
 

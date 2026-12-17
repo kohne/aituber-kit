@@ -23,7 +23,10 @@ const GENERATED_BY_NEXT = new Set(['NEXT_PUBLIC_BASE_PATH'])
 
 // .env.example にのみ存在してよい（コードから直接参照されない）変数。
 // 追加する場合は理由をコメントで明記すること。
-const ALLOWED_UNREFERENCED_IN_CODE: string[] = []
+const ALLOWED_UNREFERENCED_IN_CODE: string[] = [
+  // [kohne] 手元のスクリプト（Get-LiveId.ps1）がライブIDの取得に使う。本体からは参照しない
+  'NEXT_PUBLIC_YOUTUBE_CHANNEL_ID',
+]
 
 function listSourceFiles(dir: string): string[] {
   const entries = fs.readdirSync(dir, { withFileTypes: true })
