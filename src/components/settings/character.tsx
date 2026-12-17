@@ -37,6 +37,8 @@ const Character = () => {
     customPresetName5,
     selectedPresetIndex,
     lightingIntensity,
+    screenLightingEnabled,
+    screenLightingStrength,
     poseAdjustMode,
     thinkingPoseEnabled,
     thinkingPoseId,
@@ -79,7 +81,7 @@ const Character = () => {
         />
 
         {/* Character Position Controls - VRM/Live2D only (PNGTuber uses scale/offset in viewer) */}
-        {modelType !== 'pngtuber' && (
+        {(modelType === 'vrm' || modelType === 'live2d') && (
           <CharacterPositionSection
             modelType={modelType}
             fixedCharacterPosition={fixedCharacterPosition}
@@ -89,6 +91,8 @@ const Character = () => {
         {modelType === 'vrm' && (
           <CharacterVrmExtrasSection
             lightingIntensity={lightingIntensity}
+            screenLightingEnabled={screenLightingEnabled}
+            screenLightingStrength={screenLightingStrength}
             poseAdjustMode={poseAdjustMode}
             thinkingPoseEnabled={thinkingPoseEnabled}
             thinkingPoseId={thinkingPoseId}

@@ -14,6 +14,7 @@ import type { RoutePolicy } from './types'
 
 export const routePolicies = {
   '/api/ai/audio': {
+    demoBehavior: 'deny',
     path: '/api/ai/audio',
     featureName: 'ai/audio',
     methods: ['POST'],
@@ -31,7 +32,27 @@ export const routePolicies = {
     restrictedBehavior: 'none',
     waf: { embedAllowed: true },
   },
+  '/api/ai/live-session': {
+    demoBehavior: 'deny',
+    path: '/api/ai/live-session',
+    featureName: 'ai/live-session',
+    methods: ['POST'],
+    resources: ['server-secret'],
+    secret: {
+      kind: 'pairs',
+      pairs: [
+        {
+          source: 'body',
+          key: 'apiKey',
+          envVars: ['OPENAI_KEY', 'OPENAI_API_KEY'],
+        },
+      ],
+    },
+    restrictedBehavior: 'none',
+    waf: { embedAllowed: true },
+  },
   '/api/ai/realtime-client-secret': {
+    demoBehavior: 'deny-realtime-conversation',
     path: '/api/ai/realtime-client-secret',
     featureName: 'ai/realtime-client-secret',
     methods: ['POST'],
@@ -101,6 +122,41 @@ export const routePolicies = {
     },
     restrictedBehavior: 'none',
   },
+  '/api/tts-waffle': {
+    path: '/api/tts-waffle',
+    featureName: 'waffle',
+    methods: ['POST'],
+    resources: ['server-secret'],
+    // ボイスIDは空が既定のため、自前のAPIキーを送るクライアントが
+    // ANIWAFFLE_VOICE_ID の設定だけでガード対象にならないよう、
+    // voiceId のペアは apiKey 未指定時のみ評価する
+    secret: {
+      kind: 'pairs',
+      pairs: [
+        { source: 'body', key: 'apiKey', envVars: ['ANIWAFFLE_API_KEY'] },
+        {
+          source: 'body',
+          key: 'voiceId',
+          envVars: ['ANIWAFFLE_VOICE_ID'],
+          onlyIfAbsent: { source: 'body', key: 'apiKey' },
+        },
+      ],
+    },
+    restrictedBehavior: 'none',
+  },
+  '/api/waffle-voices': {
+    path: '/api/waffle-voices',
+    featureName: 'waffle-voices',
+    methods: ['POST'],
+    resources: ['server-secret'],
+    secret: {
+      kind: 'pairs',
+      pairs: [
+        { source: 'body', key: 'apiKey', envVars: ['ANIWAFFLE_API_KEY'] },
+      ],
+    },
+    restrictedBehavior: 'none',
+  },
   '/api/convertMarkdown': {
     path: '/api/convertMarkdown',
     featureName: 'convertMarkdown',
@@ -115,8 +171,8 @@ export const routePolicies = {
     featureName: 'convertSlide',
     restrictedFeatureName: 'convert-slide',
     methods: ['POST'],
-    resources: ['fs-write', 'client-proxy'],
-    secret: { kind: 'none' },
+    resources: ['fs-write', 'server-secret'],
+    secret: { kind: 'dynamic' },
     restrictedBehavior: 'deny',
   },
   '/api/delete-image': {
@@ -202,6 +258,14 @@ export const routePolicies = {
     secret: { kind: 'none' },
     restrictedBehavior: 'in-route',
   },
+  '/api/get-livliv-list': {
+    path: '/api/get-livliv-list',
+    featureName: 'get-livliv-list',
+    methods: ['GET'],
+    resources: ['fs-read'],
+    secret: { kind: 'none' },
+    restrictedBehavior: 'in-route',
+  },
   '/api/get-pngtuber-list': {
     path: '/api/get-pngtuber-list',
     featureName: 'get-pngtuber-list',
@@ -269,6 +333,7 @@ export const routePolicies = {
     restrictedBehavior: 'deny',
   },
   '/api/openAITTS': {
+    demoBehavior: 'deny',
     path: '/api/openAITTS',
     featureName: 'openAITTS',
     methods: ['POST'],

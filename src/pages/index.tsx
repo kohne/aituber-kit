@@ -9,6 +9,7 @@ import ModalImage from '@/components/modalImage'
 import VrmViewer from '@/components/vrmViewer'
 import Live2DViewer from '@/components/live2DViewer'
 import PNGTuberViewer from '@/components/pngTuberViewer'
+import LivLivViewer from '@/components/livlivViewer'
 import { Toasts } from '@/components/toasts'
 import { WebSocketManager } from '@/components/websocketManager'
 import CharacterPresetMenu from '@/components/characterPresetMenu'
@@ -33,8 +34,13 @@ const Home = () => {
   const captureStatus = homeStore((s) => s.captureStatus)
   const backgroundImageUrl = settingsStore((s) => s.backgroundImageUrl)
   const useVideoAsBackground = settingsStore((s) => s.useVideoAsBackground)
+  const screenLightingEnabled = settingsStore((s) => s.screenLightingEnabled)
+  const modelType = settingsStore((s) => s.modelType)
+  const screenLightingActive = modelType === 'vrm' && screenLightingEnabled
+  const useCapturedScene =
+    captureStatus && (useVideoAsBackground || screenLightingActive)
   const bgUrl =
-    (webcamStatus || captureStatus) && useVideoAsBackground
+    (webcamStatus && useVideoAsBackground) || useCapturedScene
       ? ''
       : backgroundImageUrl === 'green'
         ? ''
@@ -44,7 +50,6 @@ const Home = () => {
   const externalControlEnabled = Boolean(
     clientId && process.env.NEXT_PUBLIC_AITUBERKIT_API_KEY
   )
-  const modelType = settingsStore((s) => s.modelType)
   const { isLive2DEnabled } = useLive2DEnabled()
   const characterPreset1 = settingsStore((s) => s.characterPreset1)
   const characterPreset2 = settingsStore((s) => s.characterPreset2)
@@ -106,7 +111,7 @@ const Home = () => {
   }, [characterPresets, t])
 
   const backgroundStyle =
-    (webcamStatus || captureStatus) && useVideoAsBackground
+    (webcamStatus && useVideoAsBackground) || useCapturedScene
       ? {}
       : backgroundImageUrl === 'green'
         ? { backgroundColor: '#00FF00' }
@@ -121,6 +126,8 @@ const Home = () => {
         <Live2DViewer />
       ) : modelType === 'pngtuber' ? (
         <PNGTuberViewer />
+      ) : modelType === 'livliv' ? (
+        <LivLivViewer />
       ) : (
         <VrmViewer />
       )}

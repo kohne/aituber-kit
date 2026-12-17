@@ -55,6 +55,7 @@ public/scripts/live2dcubismcore.min.js
 
 # VRM files
 /public/vrm/*
+!/public/vrm/README.md
 !/public/vrm/AvatarSample_A.vrm
 !/public/vrm/AvatarSample_B.vrm
 !/public/vrm/AvatarSample_C.vrm
@@ -65,6 +66,9 @@ public/scripts/live2dcubismcore.min.js
 # Background files
 /public/backgrounds/*
 !/public/backgrounds/bg-c.png
+
+# LivLiv models (user-supplied; do not commit character packages)
+/public/livliv/*
 
 # PNGTuber files
 public/pngtuber/*

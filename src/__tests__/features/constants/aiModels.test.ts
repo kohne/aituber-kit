@@ -40,6 +40,8 @@ describe('aiModels', () => {
     'fireworks',
     'deepseek',
     'openrouter',
+    'orcarouter',
+    'apiroute',
     'lmstudio',
     'ollama',
     'dify',
@@ -49,6 +51,8 @@ describe('aiModels', () => {
   const emptyServices: AIService[] = [
     'azure',
     'openrouter',
+    'orcarouter',
+    'apiroute',
     'lmstudio',
     'ollama',
     'dify',
@@ -100,12 +104,44 @@ describe('aiModels', () => {
       expect(getDefaultModel('google')).toBe('gemini-2.5-flash')
     })
 
+    it('should return current models for deepseek and fireworks', () => {
+      expect(getDefaultModel('deepseek')).toBe('deepseek-flash')
+      expect(getDefaultModel('fireworks')).toBe(
+        'accounts/fireworks/models/deepseek-v4p1-flash'
+      )
+    })
+
+    it('should expose reasoning settings for deepseek models', () => {
+      expect(isReasoningModel('deepseek', 'deepseek-flash')).toBe(true)
+      expect(getReasoningEfforts('deepseek', 'deepseek-v4-pro')).toEqual([
+        'high',
+        'max',
+      ])
+    })
+
+    it('should allow images on the default fireworks model', () => {
+      expect(isMultiModalModel('fireworks', getDefaultModel('fireworks'))).toBe(
+        true
+      )
+    })
+
+    it('should return a listed model for every service that has models', () => {
+      for (const [service, models] of Object.entries(aiModels)) {
+        if (models.length === 0) continue
+        expect(models).toContain(getDefaultModel(service as AIService))
+      }
+    })
+
     it('should return empty string for azure (no predefined models)', () => {
       expect(getDefaultModel('azure')).toBe('')
     })
 
-    it('should return grok-4 for xai', () => {
-      expect(getDefaultModel('xai')).toBe('grok-4')
+    it('should return grok-4.20-0309-non-reasoning for xai', () => {
+      expect(getDefaultModel('xai')).toBe('grok-4.20-0309-non-reasoning')
+    })
+
+    it('should return the low Agent API preset for perplexity', () => {
+      expect(getDefaultModel('perplexity')).toBe('low')
     })
 
     it('should return llama-3.3-70b-versatile for groq', () => {
@@ -168,11 +204,12 @@ describe('aiModels', () => {
       const models = getMultiModalModels('xai')
       const allModels = getModels('xai')
       expect(models.length).toBeLessThan(allModels.length)
-      expect(models).not.toContain('grok-4-fast-non-reasoning')
-      expect(models).not.toContain('grok-4-fast-reasoning')
-      expect(models).not.toContain('grok-code-fast-1')
-      expect(models).toContain('grok-4')
+      expect(models).not.toContain('grok-build-0.1')
+      expect(models).not.toContain('grok-4.20-multi-agent-0309')
+      expect(models).toContain('grok-4.7')
+      expect(models).toContain('grok-4.6')
       expect(models).toContain('grok-4.5')
+      expect(models).toContain('grok-4.3')
     })
 
     it('should return subset for groq (most are not multimodal)', () => {
@@ -205,7 +242,7 @@ describe('aiModels', () => {
       expect(isMultiModalModel('groq', 'gemma2-9b-it')).toBe(false)
       expect(isMultiModalModel('cohere', 'command')).toBe(false)
       expect(isMultiModalModel('xai', 'grok-4-fast-non-reasoning')).toBe(false)
-      expect(isMultiModalModel('deepseek', 'deepseek-chat')).toBe(false)
+      expect(isMultiModalModel('deepseek', 'deepseek-flash')).toBe(false)
     })
 
     it('should return false for unknown models', () => {
@@ -222,6 +259,8 @@ describe('aiModels', () => {
     const bypassServices: AIService[] = [
       'azure',
       'openrouter',
+      'orcarouter',
+      'apiroute',
       'lmstudio',
       'ollama',
       'custom-api',
@@ -317,6 +356,7 @@ describe('aiModels', () => {
           'medium',
           'high',
           'xhigh',
+          'max',
         ])
       }
 

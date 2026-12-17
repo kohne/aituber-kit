@@ -4,7 +4,7 @@
  * .env.example と NEXT_PUBLIC_* 変数の整合性チェック（S14）。
  *
  * settingsStore ほぼ全項目が NEXT_PUBLIC_* 環境変数で初期値を設定可能という
- * プロジェクトルール（CLAUDE.md）に対し、これまで整合性を機械的に検証する
+ * プロジェクトルール（AGENTS.md）に対し、これまで整合性を機械的に検証する
  * 手段がなく、コードで参照されているのに `.env.example` に載っていない変数
  * （セルフホスト時に「キーが読まれない」混乱の原因）や、逆に `.env.example`
  * にだけ残る廃止済み変数が見過ごされてきた。
@@ -17,6 +17,9 @@ import path from 'path'
 
 const ENV_EXAMPLE_PATH = path.join(process.cwd(), '.env.example')
 const SRC_DIR = path.join(process.cwd(), 'src')
+
+// BASE_PATH から next.config.js がクライアント用に生成する。
+const GENERATED_BY_NEXT = new Set(['NEXT_PUBLIC_BASE_PATH'])
 
 // .env.example にのみ存在してよい（コードから直接参照されない）変数。
 // 追加する場合は理由をコメントで明記すること。
@@ -67,7 +70,7 @@ describe('.env.example / NEXT_PUBLIC_* consistency', () => {
 
   it('should not reference NEXT_PUBLIC_* variables missing from .env.example', () => {
     const missing = Array.from(referencedVars)
-      .filter((v) => !declaredVars.has(v))
+      .filter((v) => !declaredVars.has(v) && !GENERATED_BY_NEXT.has(v))
       .sort()
 
     expect(missing).toEqual([])

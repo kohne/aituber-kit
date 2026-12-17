@@ -59,6 +59,16 @@ describe('settings file export and import', () => {
     expect(data.settings).not.toHaveProperty('kioskPasscode')
   })
 
+  it('treats every persisted API key as sensitive', () => {
+    const data = createSettingsFileData(false)
+
+    const leakedKeys = Object.keys(data.settings).filter((key) =>
+      /Key$/.test(key)
+    )
+
+    expect(leakedKeys).toEqual([])
+  })
+
   it('exports sensitive values when a complete backup is requested', () => {
     const data = createSettingsFileData(true)
 
@@ -315,6 +325,20 @@ describe('settings file export and import', () => {
         code: 'invalid-setting-value',
       })
     )
+  })
+
+  it('exports and parses the LivLiv model path', () => {
+    settingsStore.setState({
+      modelType: 'livliv',
+      selectedLivlivPath: '/livliv/example.livliv',
+    })
+
+    const parsed = parseSettingsFile(
+      JSON.stringify(createSettingsFileData(false))
+    )
+
+    expect(parsed.settings.modelType).toBe('livliv')
+    expect(parsed.settings.selectedLivlivPath).toBe('/livliv/example.livliv')
   })
 
   it.each([

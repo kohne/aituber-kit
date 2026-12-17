@@ -149,6 +149,7 @@ interface RoutePolicy {
 | `/api/whisper`                                | `bodyParser: false`。multipart手動パース後でないと `openaiKey` が得られない                                                                   |
 | `/api/stylebertvits2`                         | `STYLEBERTVITS2_API_KEY` の解決が「サーバー設定URL使用時のみ」に条件結合 + RunPod専用例外。URL検証もルート内の既存実装を維持                  |
 | `/api/difyChat`                               | 実装時に判明（移行エージェントの等価性検証で検出）: `apiKey` の解決が「クライアントURL不使用時のみ」に条件結合しており pairs では非等価になる |
+| `/api/convertSlide`                           | multipart手動パース後に `aiService` が得られ、`apiroute` かつ `apiKey` 未指定の場合のみ `APIROUTE_KEY` / `APIROUTE_API_KEY` を使う            |
 
 ### 4.2 withAccessPolicy（エントリポイント）
 
@@ -238,7 +239,7 @@ resources列の略記: **SS**=server-secret, **SU**=server-url, **FR**=fs-read, 
 | /api/azureOpenAITTS           | POST      | SS                 | pairs: apiKey→AZURE_TTS_KEY, endpoint→AZURE_TTS_ENDPOINT         | none                                                | —                |
 | /api/cartesia                 | POST      | SS                 | pairs: apiKey→CARTESIA_API_KEY, voiceId→CARTESIA_VOICE_ID        | none                                                | —                |
 | /api/convertMarkdown          | POST      | FR                 | none                                                             | in-route                                            | —                |
-| /api/convertSlide             | POST      | FW, CP             | none（apiKeyはクライアント必須）                                 | deny                                                | —                |
+| /api/convertSlide             | POST      | FW, SS             | dynamic（apirouteのみapiKey未指定時にサーバーキー）              | deny                                                | —                |
 | /api/delete-image             | DELETE    | FW                 | none                                                             | deny                                                | —                |
 | /api/difyChat                 | POST      | SS, SU             | dynamic（apiKey解決が「クライアントURL不使用時のみ」に条件結合） | none                                                | —                |
 | /api/elevenLabs               | POST      | SS                 | pairs: apiKey→ELEVENLABS_API_KEY, voiceId→ELEVENLABS_VOICE_ID    | none                                                | —                |
@@ -246,6 +247,7 @@ resources列の略記: **SS**=server-secret, **SU**=server-url, **FR**=fs-read, 
 | /api/get-background-list      | GET       | FR                 | none                                                             | in-route                                            | —                |
 | /api/get-image-list           | GET       | FR                 | none                                                             | in-route                                            | —                |
 | /api/get-live2d-list          | GET       | FR                 | none                                                             | in-route                                            | —                |
+| /api/get-livliv-list          | GET       | FR                 | none                                                             | in-route                                            | —                |
 | /api/get-pngtuber-list        | GET       | FR                 | none                                                             | in-route                                            | —                |
 | /api/get-pose-list            | GET       | FR                 | none                                                             | in-route                                            | —                |
 | /api/get-vrm-list             | GET       | FR                 | none                                                             | in-route                                            | —                |
@@ -263,6 +265,7 @@ resources列の略記: **SS**=server-secret, **SU**=server-url, **FR**=fs-read, 
 | /api/tts-gsvi                 | POST      | SS, SU             | pairs: serverUrl→GSVI_TTS_URL                                    | none                                                | —                |
 | /api/tts-koeiromap            | POST      | CP                 | none                                                             | none                                                | —                |
 | /api/tts-voicevox             | POST      | SS, SU             | pairs: serverUrl→VOICEVOX_SERVER_URL                             | none                                                | —                |
+| /api/tts-waffle               | POST      | SS                 | pairs: apiKey→ANIWAFFLE_API_KEY, voiceId→ANIWAFFLE_VOICE_ID      | none                                                | —                |
 | /api/update-aivis-speakers    | POST      | FW, SS, SU         | always                                                           | deny                                                | —                |
 | /api/update-pose-rotation     | POST      | FW                 | none                                                             | deny                                                | —                |
 | /api/update-voicevox-speakers | POST      | FW, SS, SU         | always                                                           | deny                                                | —                |
@@ -270,6 +273,7 @@ resources列の略記: **SS**=server-secret, **SU**=server-url, **FR**=fs-read, 
 | /api/upload-background        | POST      | FW                 | none                                                             | deny                                                | —                |
 | /api/upload-image             | POST      | FW                 | none                                                             | deny                                                | —                |
 | /api/upload-vrm-list          | POST      | FW                 | none                                                             | deny                                                | —                |
+| /api/waffle-voices            | POST      | SS                 | pairs: apiKey→ANIWAFFLE_API_KEY                                  | none                                                | —                |
 | /api/whisper                  | POST      | SS                 | dynamic（bodyParser: false）                                     | none                                                | —                |
 | /api/youtube/continuation     | POST      | SS, SU             | dynamic                                                          | none                                                | —                |
 | /api/v1/chat                  | POST      | EC                 | none                                                             | deny                                                | —                |

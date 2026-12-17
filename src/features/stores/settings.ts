@@ -1,8 +1,20 @@
+import { isDemoMode, restrictDemoVoiceSettings } from '@/utils/demoMode'
+import { computeExclusions } from './exclusionEngine'
+import {
+  DEFAULT_LIVE_BACKEND,
+  liveVoices,
+  type LiveVoice,
+} from '@/features/live/config'
 import { create } from 'zustand'
 import { persist } from 'zustand/middleware'
 import { exclusivityMiddleware } from './exclusionMiddleware'
 
 import { KoeiroParam, DEFAULT_PARAM } from '@/features/constants/koeiroParam'
+import { clampLivLivScale } from '@/features/livliv/livlivView'
+import {
+  CharacterModelType,
+  isCharacterModelType,
+} from '@/features/constants/modelType'
 import {
   MemoryConfig,
   DEFAULT_MEMORY_CONFIG,
@@ -46,7 +58,10 @@ import {
   migrateOpenAITranscriptionModel,
   openAIWhisperModels,
 } from '../constants/aiModels'
-import { migrateOpenAIModelName } from '@/utils/modelMigration'
+import {
+  migrateOpenAIModelName,
+  migrateRetiredModelName,
+} from '@/utils/modelMigration'
 import {
   DEFAULT_SETTINGS_TOGGLE_SHORTCUT,
   DEFAULT_VOICE_INPUT_SHORTCUT,
@@ -70,12 +85,15 @@ interface APIKeys {
   fireworksKey: string
   deepseekKey: string
   openrouterKey: string
+  orcarouterKey: string
+  apirouteKey: string
   lmstudioKey: string
   ollamaKey: string
   koeiromapKey: string
   youtubeApiKey: string
   elevenlabsApiKey: string
   cartesiaApiKey: string
+  waffleApiKey: string
   azureEndpoint: string
   azureTTSKey: string
   azureTTSEndpoint: string
@@ -146,6 +164,7 @@ interface ModelProvider extends Live2DSettings {
   gsviTtsSpeechRate: number
   elevenlabsVoiceId: string
   cartesiaVoiceId: string
+  waffleVoiceId: string
   openaiTTSVoice: OpenAITTSVoice
   openaiTTSModel: OpenAITTSModel
   openaiTTSSpeed: number
@@ -207,8 +226,14 @@ interface Character {
     z: number
   }
   lightingIntensity: number
+  screenLightingEnabled: boolean
+  screenLightingStrength: number
   poseAdjustMode: boolean
   selectedPNGTuberPath: string
+  selectedLivlivPath: string
+  livlivScale: number
+  livlivOffsetX: number
+  livlivOffsetY: number
   pngTuberSensitivity: number
   pngTuberChromaKeyEnabled: boolean
   pngTuberChromaKeyColor: string
@@ -246,6 +271,10 @@ interface General {
   showQuickMenu: boolean
   externalLinkageMode: boolean
   externalLinkageUrl: string
+  liveMode: boolean
+  liveVoice: LiveVoice
+  liveBackendModel: string
+  liveWebSearch: boolean
   realtimeAPIMode: boolean
   realtimeAPIModeContentType: RealtimeAPIModeContentType
   realtimeAPIModeVoice: RealtimeAPIModeVoice | RealtimeAPIModeAzureVoice
@@ -288,7 +317,7 @@ interface General {
 }
 
 interface ModelType {
-  modelType: 'vrm' | 'live2d' | 'pngtuber'
+  modelType: CharacterModelType
 }
 
 // Presence detection sensitivity type
@@ -357,12 +386,15 @@ const getInitialValuesFromEnv = (): SettingsState => ({
   difyKey: '',
   deepseekKey: '',
   openrouterKey: '',
+  orcarouterKey: '',
+  apirouteKey: '',
   lmstudioKey: '',
   ollamaKey: '',
   koeiromapKey: process.env.NEXT_PUBLIC_KOEIROMAP_KEY || '',
   youtubeApiKey: process.env.NEXT_PUBLIC_YOUTUBE_API_KEY || '',
   elevenlabsApiKey: '',
   cartesiaApiKey: '',
+  waffleApiKey: '',
   azureEndpoint: process.env.NEXT_PUBLIC_AZURE_ENDPOINT || '',
 
   // Model Provider
@@ -451,6 +483,8 @@ const getInitialValuesFromEnv = (): SettingsState => ({
     parseFloat(process.env.NEXT_PUBLIC_GSVI_TTS_SPEECH_RATE || '1.0') || 1.0,
   elevenlabsVoiceId: process.env.NEXT_PUBLIC_ELEVENLABS_VOICE_ID || '',
   cartesiaVoiceId: process.env.NEXT_PUBLIC_CARTESIA_VOICE_ID || '',
+  // 空のときはサーバー側で ANIWAFFLE_VOICE_ID、なければ内蔵ボイス「凪」を使う
+  waffleVoiceId: process.env.NEXT_PUBLIC_ANIWAFFLE_VOICE_ID || '',
   openaiTTSVoice:
     (process.env.NEXT_PUBLIC_OPENAI_TTS_VOICE as OpenAITTSVoice) || 'shimmer',
   openaiTTSModel:
@@ -566,6 +600,13 @@ const getInitialValuesFromEnv = (): SettingsState => ({
   })(),
   lightingIntensity:
     parseFloat(process.env.NEXT_PUBLIC_LIGHTING_INTENSITY || '1.0') || 1.0,
+  screenLightingEnabled: false,
+  screenLightingStrength: (() => {
+    const strength = parseFloat(
+      process.env.NEXT_PUBLIC_SCREEN_LIGHTING_STRENGTH || '1.0'
+    )
+    return Number.isFinite(strength) ? Math.min(Math.max(strength, 0), 2) : 1.0
+  })(),
   poseAdjustMode: false,
 
   // General
@@ -588,6 +629,13 @@ const getInitialValuesFromEnv = (): SettingsState => ({
   externalLinkageMode: process.env.NEXT_PUBLIC_EXTERNAL_LINKAGE_MODE === 'true',
   externalLinkageUrl:
     process.env.NEXT_PUBLIC_EXTERNAL_LINKAGE_URL || 'ws://localhost:8000/ws',
+  liveMode: process.env.NEXT_PUBLIC_LIVE_MODE === 'true',
+  liveVoice:
+    liveVoices.find((voice) => voice === process.env.NEXT_PUBLIC_LIVE_VOICE) ||
+    'marin',
+  liveBackendModel:
+    process.env.NEXT_PUBLIC_LIVE_BACKEND_MODEL || DEFAULT_LIVE_BACKEND,
+  liveWebSearch: process.env.NEXT_PUBLIC_LIVE_WEB_SEARCH === 'true',
   realtimeAPIMode:
     process.env.NEXT_PUBLIC_REALTIME_API_MODE === 'true' &&
     ['openai', 'azure'].includes(
@@ -688,12 +736,17 @@ const getInitialValuesFromEnv = (): SettingsState => ({
   customModel: process.env.NEXT_PUBLIC_CUSTOM_MODEL === 'true',
 
   // Settings
-  modelType:
-    (process.env.NEXT_PUBLIC_MODEL_TYPE as
-      | 'vrm'
-      | 'live2d'
-      | 'pngtuber'
-      | undefined) || 'vrm',
+  modelType: isCharacterModelType(process.env.NEXT_PUBLIC_MODEL_TYPE)
+    ? process.env.NEXT_PUBLIC_MODEL_TYPE
+    : 'vrm',
+  selectedLivlivPath: process.env.NEXT_PUBLIC_SELECTED_LIVLIV_PATH || '',
+  livlivScale: clampLivLivScale(
+    parseFloat(process.env.NEXT_PUBLIC_LIVLIV_SCALE || '1.0') || 1.0
+  ),
+  livlivOffsetX:
+    parseFloat(process.env.NEXT_PUBLIC_LIVLIV_OFFSET_X || '0') || 0,
+  livlivOffsetY:
+    parseFloat(process.env.NEXT_PUBLIC_LIVLIV_OFFSET_Y || '0') || 0,
   selectedPNGTuberPath:
     process.env.NEXT_PUBLIC_SELECTED_PNGTUBER_PATH || '/pngtuber/nike01',
   pngTuberSensitivity:
@@ -1047,6 +1100,50 @@ const settingsMigrationSteps: Record<number, SettingsMigrationStep> = {
     }
     return migrated
   },
+  9: (state) => {
+    const migrated = { ...state }
+    // DeepSeekの旧モデル名は廃止されたため、現行の既定モデルへ移行する
+    if (migrated.selectAIService === 'deepseek') {
+      if (migrated.selectAIModel === 'deepseek-reasoner') {
+        // 旧モデルは常に思考していたので、移行後も思考を有効にする
+        migrated.reasoningMode = true
+        migrated.reasoningEffort = 'high'
+      }
+      if (
+        migrated.selectAIModel === 'deepseek-chat' ||
+        migrated.selectAIModel === 'deepseek-reasoner'
+      ) {
+        migrated.selectAIModel = 'deepseek-flash'
+      }
+    }
+    // 既定モデルがなかった頃の設定には、空のモデル名が保存されている
+    if (
+      (migrated.selectAIService === 'deepseek' ||
+        migrated.selectAIService === 'fireworks') &&
+      migrated.selectAIModel === ''
+    ) {
+      migrated.selectAIModel = defaultModels[migrated.selectAIService]
+    }
+    return migrated
+  },
+  10: (state) => {
+    const migrated = { ...state }
+    const service = migrated.selectAIService
+    const model = migrated.selectAIModel
+    if (typeof service !== 'string' || typeof model !== 'string') {
+      return migrated
+    }
+    // Sonar APIは終了済みのため、カスタムモデル入力でも移行する。
+    // それ以外はモデル一覧から外れたものだけを移行し、手入力の値は尊重する
+    if (service === 'perplexity' || !migrated.customModel) {
+      migrated.selectAIModel = migrateRetiredModelName(
+        service,
+        model,
+        defaultModels.xai
+      )
+    }
+    return migrated
+  },
 }
 
 export const CURRENT_SETTINGS_VERSION = Object.keys(
@@ -1071,6 +1168,23 @@ export const runSettingsMigrations = (
   return migrated as Partial<SettingsState>
 }
 
+const normalizeLiveSettings = (input: SettingsState): SettingsState => {
+  const state = restrictDemoVoiceSettings(input)
+  // Older demo visitors persisted the previous OpenAI default without a key.
+  // Restore the configured external agent, while preserving user-provided keys.
+  if (
+    isDemoMode() &&
+    process.env.NEXT_PUBLIC_SELECT_AI_SERVICE === 'custom-api' &&
+    state.selectAIService === 'openai' &&
+    !state.openaiKey
+  ) {
+    return { ...state, selectAIService: 'custom-api' }
+  }
+  return state.liveMode
+    ? { ...state, ...computeExclusions({ liveMode: true }, state).corrections }
+    : state
+}
+
 const mergePersistedSettings = (
   persistedState: unknown,
   currentState: SettingsState
@@ -1081,13 +1195,13 @@ const mergePersistedSettings = (
   }
 
   if (process.env.NEXT_PUBLIC_ALWAYS_OVERRIDE_WITH_ENV_VARIABLES === 'true') {
-    return {
+    return normalizeLiveSettings({
       ...mergedState,
       ...getInitialValuesFromEnv(),
-    }
+    })
   }
 
-  return mergedState
+  return normalizeLiveSettings(mergedState)
 }
 
 export const selectPersistedSettings = (state: SettingsState) => ({
@@ -1104,12 +1218,15 @@ export const selectPersistedSettings = (state: SettingsState) => ({
   difyKey: state.difyKey,
   deepseekKey: state.deepseekKey,
   openrouterKey: state.openrouterKey,
+  orcarouterKey: state.orcarouterKey,
+  apirouteKey: state.apirouteKey,
   lmstudioKey: state.lmstudioKey,
   ollamaKey: state.ollamaKey,
   koeiromapKey: state.koeiromapKey,
   youtubeApiKey: state.youtubeApiKey,
   elevenlabsApiKey: state.elevenlabsApiKey,
   cartesiaApiKey: state.cartesiaApiKey,
+  waffleApiKey: state.waffleApiKey,
   azureEndpoint: state.azureEndpoint,
   selectAIService: state.selectAIService,
   selectAIModel: state.selectAIModel,
@@ -1153,6 +1270,7 @@ export const selectPersistedSettings = (state: SettingsState) => ({
   gsviTtsSpeechRate: state.gsviTtsSpeechRate,
   elevenlabsVoiceId: state.elevenlabsVoiceId,
   cartesiaVoiceId: state.cartesiaVoiceId,
+  waffleVoiceId: state.waffleVoiceId,
   difyUrl: state.difyUrl,
   difyConversationId: state.difyConversationId,
   youtubeMode: state.youtubeMode,
@@ -1198,6 +1316,10 @@ export const selectPersistedSettings = (state: SettingsState) => ({
   voiceInputShortcut: state.voiceInputShortcut,
   externalLinkageMode: state.externalLinkageMode,
   externalLinkageUrl: state.externalLinkageUrl,
+  liveMode: state.liveMode,
+  liveVoice: state.liveVoice,
+  liveBackendModel: state.liveBackendModel,
+  liveWebSearch: state.liveWebSearch,
   realtimeAPIMode: state.realtimeAPIMode,
   realtimeAPIModeContentType: state.realtimeAPIModeContentType,
   realtimeAPIModeVoice: state.realtimeAPIModeVoice,
@@ -1220,7 +1342,12 @@ export const selectPersistedSettings = (state: SettingsState) => ({
   characterPosition: state.characterPosition,
   characterRotation: state.characterRotation,
   lightingIntensity: state.lightingIntensity,
+  screenLightingStrength: state.screenLightingStrength,
   modelType: state.modelType,
+  selectedLivlivPath: state.selectedLivlivPath,
+  livlivScale: state.livlivScale,
+  livlivOffsetX: state.livlivOffsetX,
+  livlivOffsetY: state.livlivOffsetY,
   selectedPNGTuberPath: state.selectedPNGTuberPath,
   pngTuberSensitivity: state.pngTuberSensitivity,
   pngTuberChromaKeyEnabled: state.pngTuberChromaKeyEnabled,
@@ -1339,7 +1466,7 @@ export type PersistedSettings = ReturnType<typeof selectPersistedSettings>
 
 const settingsStore = create<SettingsState>()(
   exclusivityMiddleware(
-    persist(() => getInitialValuesFromEnv(), {
+    persist(() => normalizeLiveSettings(getInitialValuesFromEnv()), {
       name: 'aitube-kit-settings',
       version: CURRENT_SETTINGS_VERSION,
       migrate: (persistedState, storedVersion) =>
