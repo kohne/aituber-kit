@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="100" height="100">
+  <!-- 笑い: 音符とキラキラ（AITuber Kit 用に自作） -->
+  <style>
+    .bob { animation: bob 0.9s ease-in-out infinite; }
+    .bob2 { animation: bob 0.9s ease-in-out -0.45s infinite; }
+    .twinkle { animation: twinkle 0.8s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
+    @keyframes bob { 0%, 100% { transform: translateY(0) rotate(0deg); } 50% { transform: translateY(-5px) rotate(-6deg); } }
+    @keyframes twinkle { 0%, 100% { transform: scale(0.7); opacity: 0.7; } 50% { transform: scale(1.1); opacity: 1; } }
+    @media (prefers-reduced-motion: reduce) { .bob, .bob2, .twinkle { animation: none; } }
+  </style>
+  <g class="bob">
+    <path d="M30 26 L58 18 L58 58" fill="none" stroke="#1f2a5a" stroke-width="8" stroke-linejoin="round" stroke-linecap="round"/>
+    <path d="M30 26 L30 66" fill="none" stroke="#1f2a5a" stroke-width="8" stroke-linecap="round"/>
+    <path d="M30 26 L58 18 L58 58" fill="none" stroke="#ff9ec4" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+    <path d="M30 26 L30 66" fill="none" stroke="#ff9ec4" stroke-width="4" stroke-linecap="round"/>
+    <path d="M31 25 L57 18 L57 27 L31 34 Z" fill="#ff9ec4" stroke="#1f2a5a" stroke-width="3.5" stroke-linejoin="round"/>
+    <ellipse cx="22" cy="68" rx="10" ry="8" transform="rotate(-20 22 68)" fill="#ff9ec4" stroke="#1f2a5a" stroke-width="4"/>
+    <ellipse cx="50" cy="60" rx="10" ry="8" transform="rotate(-20 50 60)" fill="#ff9ec4" stroke="#1f2a5a" stroke-width="4"/>
+  </g>
+  <g class="bob2">
+    <path d="M80 44 L80 76" fill="none" stroke="#1f2a5a" stroke-width="7" stroke-linecap="round"/>
+    <path d="M80 44 Q88 46 92 54" fill="none" stroke="#1f2a5a" stroke-width="7" stroke-linecap="round"/>
+    <path d="M80 44 L80 76" fill="none" stroke="#9fe3ff" stroke-width="3" stroke-linecap="round"/>
+    <path d="M80 44 Q88 46 92 54" fill="none" stroke="#9fe3ff" stroke-width="3" stroke-linecap="round"/>
+    <ellipse cx="73" cy="78" rx="8.5" ry="6.5" transform="rotate(-20 73 78)" fill="#9fe3ff" stroke="#1f2a5a" stroke-width="3.5"/>
+  </g>
+  <path class="twinkle" d="M78 8 L81 17 L90 20 L81 23 L78 32 L75 23 L66 20 L75 17 Z" fill="#ffd84d" stroke="#1f2a5a" stroke-width="3" stroke-linejoin="round"/>
+  <path class="twinkle" style="animation-delay:-0.4s" d="M12 84 L14 90 L20 92 L14 94 L12 100 L10 94 L4 92 L10 90 Z" fill="#ffd84d" stroke="#1f2a5a" stroke-width="2.5" stroke-linejoin="round"/>
+</svg>

@@ -20,6 +20,11 @@ export const SYMBOL_LAYOUT: Record<
   idea: { dx: 0.62, dy: -0.15, size: 0.75 }, // 頭の右上に電球
   notice: { dx: 0.66, dy: 0.05, size: 0.6 }, // 頭の右に「！」
   down: { dx: 0, dy: 0.32, size: 0.95 }, // 額から顔の上半分に縦線
+  laugh: { dx: 0.66, dy: -0.12, size: 0.7 }, // 頭の右上に音符
+  anger: { dx: 0.42, dy: 0.02, size: 0.42 }, // 頭の右上の角に怒りマーク
+  sweat: { dx: 0.6, dy: 0.28, size: 0.45 }, // こめかみの横に汗
+  shy: { dx: 0, dy: 0.62, size: 0.9 }, // 両頬（画像の左右に赤み）
+  love: { dx: 0.64, dy: -0.15, size: 0.65 }, // 頭の右上にハート
 }
 
 const LEAVE_MS = 300

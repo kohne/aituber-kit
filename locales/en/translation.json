@@ -978,8 +978,8 @@
     "ResetPosition": "Reset Position and Size"
   },
   "CharacterSymbol": {
-    "Title": "Symbols (idea, notice, down)",
-    "Description": "When the AI starts a sentence with [idea], [notice] or [down], a symbol appears next to the character's head along with the expression. You can combine it with an expression, like [surprised+idea].",
+    "Title": "Symbols (idea, laugh, anger and more)",
+    "Description": "When the AI starts a sentence with a symbol tag such as [idea], [laugh] or [anger], a symbol appears next to the character's head along with the expression. You can combine it with an expression, like [surprised+idea]. [angry] changes only the expression; the anger mark is [anger].",
     "Faces": "Expression for symbol-only tags",
     "Try": "Try",
     "Duration": "Display time",
@@ -990,7 +990,12 @@
     "Label": {
       "idea": "Idea (light bulb)",
       "notice": "Notice (!)",
-      "down": "Down (gloom lines)"
+      "down": "Down (gloom lines)",
+      "laugh": "Laugh (notes)",
+      "anger": "Anger (anger mark)",
+      "sweat": "Sweat (drop)",
+      "shy": "Shy (blush lines)",
+      "love": "Love (heart)"
     }
   }
 }

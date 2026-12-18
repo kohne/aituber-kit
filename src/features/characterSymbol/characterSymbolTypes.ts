@@ -5,8 +5,22 @@ import { EMOTIONS, EmotionType } from '@/features/messages/messages'
  * - idea: 閃いた（電球）
  * - notice: 気づいた（！）
  * - down: 落ち込んだ（縦線）
+ * - laugh: 笑った（音符とキラキラ）
+ * - anger: 怒った（怒りマーク）。表情だけの [angry] と分けるため記号は anger と書く
+ * - sweat: 焦った（汗）
+ * - shy: 照れた（頬の斜線）
+ * - love: 好き（ハート）
  */
-export const CHARACTER_SYMBOLS = ['idea', 'notice', 'down'] as const
+export const CHARACTER_SYMBOLS = [
+  'idea',
+  'notice',
+  'down',
+  'laugh',
+  'anger',
+  'sweat',
+  'shy',
+  'love',
+] as const
 export type CharacterSymbolType = (typeof CHARACTER_SYMBOLS)[number]
 
 /** 記号だけを書いたタグ（[idea] など）のときに合わせる表情 */
@@ -16,6 +30,11 @@ export const DEFAULT_CHARACTER_SYMBOL_FACES: CharacterSymbolFaces = {
   idea: 'happy',
   notice: 'surprised',
   down: 'sad',
+  laugh: 'happy',
+  anger: 'angry',
+  sweat: 'surprised',
+  shy: 'happy',
+  love: 'happy',
 }
 
 export const isCharacterSymbolType = (
@@ -142,6 +161,11 @@ const SYMBOL_PROMPT_LABELS: Record<CharacterSymbolType, string> = {
   idea: '閃いた・いいことを思いついた（頭の横に電球）',
   notice: '何かに気づいた・ハッとした（頭の横に「！」）',
   down: '落ち込んだ・がっかりした（顔に縦線）',
+  laugh: '笑った・楽しくてたまらない（頭の横に音符とキラキラ）',
+  anger: '怒った・ムッとした（頭に怒りマーク）',
+  sweat: '焦った・困った（頭の横に汗）',
+  shy: '照れた・恥ずかしい（頬に赤みと斜線）',
+  love: '好き・大好き（頭の横にハート）',
 }
 
 /**
@@ -158,6 +182,7 @@ export const buildCharacterSymbolPrompt = (
         `- ${s}: ${SYMBOL_PROMPT_LABELS[s]}。[${s}]だけなら表情は${faces[s] ?? DEFAULT_CHARACTER_SYMBOL_FACES[s]}`
     ),
     '書式: 感情タグの代わりに [idea] のように書く。表情を選びたいときは [surprised+idea] のように「感情+記号」と書く。',
-    '記号は閃いた・気づいた・落ち込んだその文にだけ付け、毎回は使わないこと。',
-    '例: [idea]あっ、いいこと思いついた！ [sad+down]また負けちゃった…',
+    '[angry] は表情だけ、怒りマークを出すときは [anger] と書く（[angry+anger] と同じ）。',
+    '記号は気持ちが大きく動いたその文にだけ付け、毎回や続けては使わないこと。',
+    '例: [idea]あっ、いいこと思いついた！ [sad+down]また負けちゃった… [anger]もう、笑わないでよ！ [shy]そ、そんなに褒めないで…',
   ].join('\n')

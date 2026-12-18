@@ -5,6 +5,7 @@ import {
 import { speakCharacter } from '@/features/messages/speakCharacter'
 import homeStore from '@/features/stores/home'
 import settingsStore from '@/features/stores/settings'
+import { DEFAULT_CHARACTER_SYMBOL_FACES } from '@/features/characterSymbol/characterSymbolTypes'
 
 jest.mock('@/features/messages/speakCharacter', () => ({
   speakCharacter: jest.fn(),
@@ -47,7 +48,7 @@ describe('speechDispatcher の記号タグ', () => {
     __resetLatestResponseSessionId()
     ;(homeStore.getState as jest.Mock).mockReturnValue(mockHomeState)
     settingsStore.setState({
-      characterSymbolFaces: { idea: 'happy', notice: 'surprised', down: 'sad' },
+      characterSymbolFaces: { ...DEFAULT_CHARACTER_SYMBOL_FACES },
     })
   })
 
@@ -86,9 +87,8 @@ describe('speechDispatcher の記号タグ', () => {
   it('記号だけのタグの表情は設定で変えられる', () => {
     settingsStore.setState({
       characterSymbolFaces: {
+        ...DEFAULT_CHARACTER_SYMBOL_FACES,
         idea: 'relaxed',
-        notice: 'surprised',
-        down: 'sad',
       },
     })
     const d = createSpeechDispatcher('session-1')
@@ -102,6 +102,18 @@ describe('speechDispatcher の記号タグ', () => {
     expect(talkOf(0)).toEqual({
       message: 'こんにちは。',
       emotion: 'happy',
+      motion: undefined,
+    })
+  })
+
+  it('[anger] は怒りの表情と怒りマーク、[angry] は表情だけ', () => {
+    const d = createSpeechDispatcher('session-1')
+    d.dispatch(speech('もう！', '[anger]', true))
+    d.dispatch(speech('怒ってるよ。', '[angry]', true))
+    expect(talkOf(0)).toMatchObject({ emotion: 'angry', symbol: 'anger' })
+    expect(talkOf(1)).toEqual({
+      message: '怒ってるよ。',
+      emotion: 'angry',
       motion: undefined,
     })
   })

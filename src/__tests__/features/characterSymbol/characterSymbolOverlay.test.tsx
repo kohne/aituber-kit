@@ -15,6 +15,7 @@ import {
   fallbackAnchor,
 } from '@/features/characterSymbol/characterAnchor'
 import settingsStore from '@/features/stores/settings'
+import { CHARACTER_SYMBOLS } from '@/features/characterSymbol/characterSymbolTypes'
 
 describe('placeCharacterSymbol', () => {
   const anchor = { x: 500, y: 200, unit: 100 }
@@ -37,6 +38,20 @@ describe('placeCharacterSymbol', () => {
     expect(p.size).toBeCloseTo(120)
     expect(p.left + p.size / 2).toBeCloseTo(500 + (-0.66 + 0.1) * 100)
     expect(p.top + p.size / 2).toBeCloseTo(200 + (0.05 - 0.5) * 100)
+  })
+
+  it('すべての記号に置き場所がある', () => {
+    for (const type of CHARACTER_SYMBOLS) {
+      const p = placeCharacterSymbol(type, anchor, base)
+      expect(p.size).toBeGreaterThan(0)
+      expect(Number.isFinite(p.left) && Number.isFinite(p.top)).toBe(true)
+    }
+  })
+
+  it('照れの斜線は頬（頭のてっぺんより下）に置く', () => {
+    const p = placeCharacterSymbol('shy', anchor, base)
+    expect(p.left + p.size / 2).toBeCloseTo(500)
+    expect(p.top + p.size / 2).toBeGreaterThan(anchor.y + 0.4 * anchor.unit)
   })
 
   it('縦線は顔の上半分にかかる', () => {

@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="100" height="100">
+  <!-- 焦り: 汗のしずく（AITuber Kit 用に自作） -->
+  <style>
+    .drip { animation: drip 1.4s ease-in infinite; }
+    .drip2 { animation: drip 1.4s ease-in -0.7s infinite; }
+    @keyframes drip { 0% { transform: translateY(-4px); opacity: 0; } 20% { opacity: 1; } 80% { opacity: 1; } 100% { transform: translateY(8px); opacity: 0; } }
+    @media (prefers-reduced-motion: reduce) { .drip, .drip2 { animation: none; } }
+  </style>
+  <defs>
+    <linearGradient id="water" gradientUnits="userSpaceOnUse" x1="30" y1="10" x2="70" y2="90">
+      <stop offset="0" stop-color="#e8f8ff"/>
+      <stop offset="1" stop-color="#7cc9f2"/>
+    </linearGradient>
+  </defs>
+  <g class="drip">
+    <path d="M50 8 C58 26 74 44 74 62 C74 77 63 88 50 88 C37 88 26 77 26 62 C26 44 42 26 50 8 Z"
+          fill="url(#water)" stroke="#1f2a5a" stroke-width="4.5" stroke-linejoin="round"/>
+    <path d="M38 58 C38 50 42 44 46 40" fill="none" stroke="#ffffff" stroke-width="5" stroke-linecap="round"/>
+  </g>
+  <g class="drip2">
+    <path d="M84 52 C88 60 94 66 94 74 C94 81 89 86 84 86 C79 86 74 81 74 74 C74 66 80 60 84 52 Z"
+          fill="url(#water)" stroke="#1f2a5a" stroke-width="3.5" stroke-linejoin="round" transform="translate(0 4)"/>
+  </g>
+</svg>

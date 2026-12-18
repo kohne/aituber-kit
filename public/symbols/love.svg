@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="100" height="100">
+  <!-- 好き: ハート（AITuber Kit 用に自作） -->
+  <style>
+    .beat { animation: beat 0.9s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
+    .float { animation: float 1.8s ease-in-out infinite; }
+    @keyframes beat { 0%, 100% { transform: scale(0.92); } 30% { transform: scale(1.06); } 60% { transform: scale(0.98); } }
+    @keyframes float { 0%, 100% { transform: translateY(0); opacity: 0.85; } 50% { transform: translateY(-5px); opacity: 1; } }
+    @media (prefers-reduced-motion: reduce) { .beat, .float { animation: none; } }
+  </style>
+  <path class="beat" d="M44 88 C30 76 8 62 8 42 C8 28 18 20 29 20 C37 20 42 25 44 31 C46 25 51 20 59 20 C70 20 80 28 80 42 C80 62 58 76 44 88 Z"
+        fill="#ff6f9a" stroke="#1f2a5a" stroke-width="4.5" stroke-linejoin="round"/>
+  <path d="M20 40 C20 33 25 29 30 29" fill="none" stroke="#ffffff" stroke-width="5" stroke-linecap="round"/>
+  <g class="float">
+    <path d="M82 30 C76 25 68 20 68 12 C68 7 72 4 76 4 C79 4 81 6 82 8 C83 6 85 4 88 4 C92 4 96 7 96 12 C96 20 88 25 82 30 Z"
+          fill="#ffb3c8" stroke="#1f2a5a" stroke-width="3.5" stroke-linejoin="round"/>
+  </g>
+</svg>

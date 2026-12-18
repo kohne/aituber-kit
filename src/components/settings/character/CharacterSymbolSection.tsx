@@ -5,6 +5,7 @@ import { EMOTIONS, EmotionType } from '@/features/messages/messages'
 import {
   CHARACTER_SYMBOLS,
   CharacterSymbolType,
+  DEFAULT_CHARACTER_SYMBOL_FACES,
 } from '@/features/characterSymbol/characterSymbolTypes'
 import { showCharacterSymbol } from '@/features/characterSymbol/characterSymbolStore'
 import { ToggleSwitch } from '../../toggleSwitch'
@@ -16,7 +17,9 @@ import { settingsControlClass } from '@/components/settings/formStyles'
 export const CharacterSymbolSection = () => {
   const { t } = useTranslation()
   const enabled = settingsStore((s) => s.characterSymbolEnabled)
-  const faces = settingsStore((s) => s.characterSymbolFaces)
+  const savedFaces = settingsStore((s) => s.characterSymbolFaces)
+  // 記号を増やす前に保存された設定には新しい記号の表情が無いので、既定値で埋める
+  const faces = { ...DEFAULT_CHARACTER_SYMBOL_FACES, ...savedFaces }
   const durationMs = settingsStore((s) => s.characterSymbolDurationMs)
   const scale = settingsStore((s) => s.characterSymbolScale)
   const offsetX = settingsStore((s) => s.characterSymbolOffsetX)
@@ -51,7 +54,7 @@ export const CharacterSymbolSection = () => {
                 key={symbol}
                 className="flex flex-wrap items-center gap-2 mb-2"
               >
-                <span className="w-40 text-sm">
+                <span className="w-56 text-sm">
                   [{symbol}] {t(`CharacterSymbol.Label.${symbol}`)}
                 </span>
                 <select
