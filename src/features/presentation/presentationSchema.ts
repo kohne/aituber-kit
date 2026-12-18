@@ -111,7 +111,7 @@ export const presentationManifestSchema = z
       .regex(/^[a-zA-Z0-9_-]{1,64}$/, 'Invalid theme ID')
       .optional(),
     sections: z.array(sectionSchema).min(1).max(PRESENTATION_LIMITS.sections),
-    metadata: z.record(metadataValueSchema).optional(),
+    metadata: z.record(z.string(), metadataValueSchema).optional(),
   })
   .superRefine((manifest, context) => {
     const sectionIds = new Set<string>()
@@ -182,7 +182,7 @@ export const presentationManifestSchema = z
         code: z.ZodIssueCode.too_big,
         maximum: PRESENTATION_LIMITS.slides,
         inclusive: true,
-        type: 'array',
+        origin: 'array',
         path: ['sections'],
         message: `Presentation cannot exceed ${PRESENTATION_LIMITS.slides} slides`,
       })
@@ -192,7 +192,7 @@ export const presentationManifestSchema = z
         code: z.ZodIssueCode.too_big,
         maximum: PRESENTATION_LIMITS.sources,
         inclusive: true,
-        type: 'array',
+        origin: 'array',
         path: ['sections'],
         message: `Presentation cannot exceed ${PRESENTATION_LIMITS.sources} sources`,
       })

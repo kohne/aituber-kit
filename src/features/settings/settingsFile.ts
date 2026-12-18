@@ -21,7 +21,7 @@ const settingsFileEnvelopeSchema = z
     settingsVersion: z.number().int().nonnegative(),
     exportedAt: z.string().datetime(),
     secretsIncluded: z.boolean(),
-    settings: z.record(z.unknown()),
+    settings: z.record(z.string(), z.unknown()),
   })
   .strict()
 
