@@ -9,8 +9,11 @@ import { create } from 'zustand'
 import {
   CharacterSymbolFaces,
   CharacterSymbolType,
+  DEFAULT_CHARACTER_SYMBOL_SOUND_VOLUME,
   parseCharacterSymbolFaces,
   parseCharacterSymbolImages,
+  parseCharacterSymbolSounds,
+  parseCharacterSymbolSoundVolumes,
 } from '@/features/characterSymbol/characterSymbolTypes'
 import { persist } from 'zustand/middleware'
 import { exclusivityMiddleware } from './exclusionMiddleware'
@@ -260,6 +263,12 @@ interface Character {
   characterSymbolFlip: boolean
   /** 記号の画像（.env の NEXT_PUBLIC_CHARACTER_SYMBOL_IMAGES だけで変える。保存しない） */
   characterSymbolImages: Record<CharacterSymbolType, string>
+  /** 記号の効果音の全体の音量（0〜1）。0 なら鳴らさない */
+  characterSymbolSoundVolume: number
+  /** 記号ごとの効果音のパスか URL。空なら鳴らさない */
+  characterSymbolSounds: Record<CharacterSymbolType, string>
+  /** 記号ごとの効果音の音量（0〜1）。全体の音量に掛ける */
+  characterSymbolSoundVolumes: Record<CharacterSymbolType, number>
 }
 
 // Pose config item type
@@ -858,6 +867,18 @@ const getInitialValuesFromEnv = (): SettingsState => ({
   characterSymbolFlip: process.env.NEXT_PUBLIC_CHARACTER_SYMBOL_FLIP === 'true',
   characterSymbolImages: parseCharacterSymbolImages(
     process.env.NEXT_PUBLIC_CHARACTER_SYMBOL_IMAGES
+  ),
+  characterSymbolSoundVolume: readNumberEnv(
+    process.env.NEXT_PUBLIC_CHARACTER_SYMBOL_SOUND_VOLUME,
+    DEFAULT_CHARACTER_SYMBOL_SOUND_VOLUME,
+    0,
+    1
+  ),
+  characterSymbolSounds: parseCharacterSymbolSounds(
+    process.env.NEXT_PUBLIC_CHARACTER_SYMBOL_SOUNDS
+  ),
+  characterSymbolSoundVolumes: parseCharacterSymbolSoundVolumes(
+    process.env.NEXT_PUBLIC_CHARACTER_SYMBOL_SOUND_VOLUMES
   ),
 
   // Memory settings
@@ -1523,6 +1544,9 @@ export const selectPersistedSettings = (state: SettingsState) => ({
   characterSymbolOffsetX: state.characterSymbolOffsetX,
   characterSymbolOffsetY: state.characterSymbolOffsetY,
   characterSymbolFlip: state.characterSymbolFlip,
+  characterSymbolSoundVolume: state.characterSymbolSoundVolume,
+  characterSymbolSounds: state.characterSymbolSounds,
+  characterSymbolSoundVolumes: state.characterSymbolSoundVolumes,
   // Game commentary settings
   gameCommentaryEnabled: state.gameCommentaryEnabled,
   gameCommentaryCaptureInterval: state.gameCommentaryCaptureInterval,

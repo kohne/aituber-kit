@@ -6,6 +6,7 @@ import {
   CHARACTER_SYMBOLS,
   CharacterSymbolType,
   DEFAULT_CHARACTER_SYMBOL_FACES,
+  defaultCharacterSymbolSound,
 } from '@/features/characterSymbol/characterSymbolTypes'
 import { showCharacterSymbol } from '@/features/characterSymbol/characterSymbolStore'
 import { ToggleSwitch } from '../../toggleSwitch'
@@ -25,10 +26,36 @@ export const CharacterSymbolSection = () => {
   const offsetX = settingsStore((s) => s.characterSymbolOffsetX)
   const offsetY = settingsStore((s) => s.characterSymbolOffsetY)
   const flip = settingsStore((s) => s.characterSymbolFlip)
+  const soundVolume = settingsStore((s) => s.characterSymbolSoundVolume)
+  const savedSounds = settingsStore((s) => s.characterSymbolSounds)
+  const savedSoundVolumes = settingsStore((s) => s.characterSymbolSoundVolumes)
+  // 効果音を足す前に保存された設定には項目が無いので、同梱の音と音量 1 で埋める
+  const sounds = {
+    ...Object.fromEntries(
+      CHARACTER_SYMBOLS.map((s) => [s, defaultCharacterSymbolSound(s)])
+    ),
+    ...savedSounds,
+  } as Record<CharacterSymbolType, string>
+  const soundVolumes = {
+    ...Object.fromEntries(CHARACTER_SYMBOLS.map((s) => [s, 1])),
+    ...savedSoundVolumes,
+  } as Record<CharacterSymbolType, number>
 
   const setFace = (symbol: CharacterSymbolType, face: EmotionType) => {
     settingsStore.setState({
       characterSymbolFaces: { ...faces, [symbol]: face },
+    })
+  }
+
+  const setSound = (symbol: CharacterSymbolType, path: string) => {
+    settingsStore.setState({
+      characterSymbolSounds: { ...sounds, [symbol]: path },
+    })
+  }
+
+  const setSoundVolume = (symbol: CharacterSymbolType, volume: number) => {
+    settingsStore.setState({
+      characterSymbolSoundVolumes: { ...soundVolumes, [symbol]: volume },
     })
   }
 
@@ -168,6 +195,92 @@ export const CharacterSymbolSection = () => {
                 settingsStore.setState({ characterSymbolFlip: v })
               }
             />
+          </div>
+
+          <div>
+            <div className="text-sm font-bold">
+              {t('CharacterSymbol.SoundVolume')}:{' '}
+              {Math.round(soundVolume * 100)}%
+            </div>
+            <div className="mt-1 text-xs whitespace-pre-wrap">
+              {t('CharacterSymbol.SoundDescription')}
+            </div>
+            <input
+              type="range"
+              min="0"
+              max="1"
+              step="0.05"
+              value={soundVolume}
+              onChange={(e) =>
+                settingsStore.setState({
+                  characterSymbolSoundVolume: Number(e.target.value),
+                })
+              }
+              className="mt-2 input-range"
+              aria-label="symbol sound volume"
+            />
+          </div>
+
+          <div>
+            <div className="text-sm font-bold mb-2">
+              {t('CharacterSymbol.Sounds')}
+            </div>
+            {CHARACTER_SYMBOLS.map((symbol) => (
+              <div
+                key={symbol}
+                className="flex flex-wrap items-center gap-2 mb-2"
+              >
+                <span className="w-56 text-sm">
+                  [{symbol}] {t(`CharacterSymbol.Label.${symbol}`)}
+                </span>
+                <input
+                  type="text"
+                  className={settingsControlClass.medium}
+                  value={sounds[symbol]}
+                  placeholder={t('CharacterSymbol.SoundNone')}
+                  onChange={(e) => setSound(symbol, e.target.value)}
+                  aria-label={`${symbol} sound`}
+                />
+                <input
+                  type="range"
+                  min="0"
+                  max="1"
+                  step="0.05"
+                  value={soundVolumes[symbol]}
+                  onChange={(e) =>
+                    setSoundVolume(symbol, Number(e.target.value))
+                  }
+                  className="input-range w-32"
+                  aria-label={`${symbol} sound volume`}
+                />
+                <span className="w-12 text-sm">
+                  {Math.round(soundVolumes[symbol] * 100)}%
+                </span>
+                <button
+                  type="button"
+                  className="rounded-3xl bg-primary px-3 py-2 text-sm font-bold text-theme hover:bg-primary-hover"
+                  onClick={() => showCharacterSymbol(symbol, { force: true })}
+                >
+                  {t('CharacterSymbol.Try')}
+                </button>
+              </div>
+            ))}
+            <button
+              type="button"
+              className="mt-1 rounded-3xl bg-primary px-3 py-2 text-sm font-bold text-theme hover:bg-primary-hover"
+              onClick={() =>
+                settingsStore.setState({
+                  characterSymbolSounds: Object.fromEntries(
+                    CHARACTER_SYMBOLS.map((s) => [
+                      s,
+                      defaultCharacterSymbolSound(s),
+                    ])
+                  ) as Record<CharacterSymbolType, string>,
+                })
+              }
+            >
+              {t('CharacterSymbol.SoundReset')}
+            </button>
           </div>
         </div>
       )}

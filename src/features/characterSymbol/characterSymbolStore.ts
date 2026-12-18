@@ -2,6 +2,10 @@ import { create } from 'zustand'
 
 import settingsStore from '@/features/stores/settings'
 import { CharacterSymbolType } from './characterSymbolTypes'
+import {
+  playCharacterSymbolSound,
+  stopCharacterSymbolSound,
+} from './characterSymbolSound'
 
 export type ActiveCharacterSymbol = {
   type: CharacterSymbolType
@@ -22,7 +26,7 @@ export const characterSymbolStore = create<CharacterSymbolState>(() => ({
 }))
 
 /**
- * キャラクターに記号を出す。設定で記号がオフなら何もしない。
+ * キャラクターに記号を出し、記号の効果音を鳴らす。設定で記号がオフなら何もしない。
  * force は設定画面の「試す」ボタン用（オフでも出す）。
  */
 export const showCharacterSymbol = (
@@ -34,10 +38,12 @@ export const showCharacterSymbol = (
   characterSymbolStore.setState({
     current: { type, key: counter, ...(force ? { preview: true } : {}) },
   })
+  playCharacterSymbolSound(type)
 }
 
-/** 出ている記号を消す（発話の停止時など） */
+/** 出ている記号を消し、効果音も止める（発話の停止時など） */
 export const clearCharacterSymbol = () => {
+  stopCharacterSymbolSound()
   if (characterSymbolStore.getState().current === null) return
   characterSymbolStore.setState({ current: null })
 }

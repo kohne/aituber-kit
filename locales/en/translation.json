@@ -987,6 +987,11 @@
     "OffsetX": "Horizontal position",
     "OffsetY": "Vertical position",
     "Flip": "Flip horizontally",
+    "SoundVolume": "Sound effect volume (overall)",
+    "SoundDescription": "Plays a sound effect from the same output as the character's voice the moment a symbol appears. 0% turns it off. Each symbol's volume is multiplied by the overall volume.",
+    "Sounds": "Sound effect per symbol (a path under public/ or a URL; leave empty for none)",
+    "SoundNone": "No sound",
+    "SoundReset": "Reset to bundled sounds",
     "Label": {
       "idea": "Idea (light bulb)",
       "notice": "Notice (!)",

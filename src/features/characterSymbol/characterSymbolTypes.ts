@@ -157,6 +157,104 @@ export const parseCharacterSymbolImages = (
   return images
 }
 
+/** 記号の効果音の全体の音量（0〜1）の既定値 */
+export const DEFAULT_CHARACTER_SYMBOL_SOUND_VOLUME = 0.5
+
+/** 同梱の効果音（自作）。public/symbols/sounds/{記号}.wav */
+export const defaultCharacterSymbolSound = (type: CharacterSymbolType) =>
+  `/symbols/sounds/${type}.wav`
+
+const isSoundPath = (path: string) => /^(\/|https?:\/\/)/.test(path)
+
+const clampVolume = (value: number) => Math.min(1, Math.max(0, value))
+
+/**
+ * NEXT_PUBLIC_CHARACTER_SYMBOL_SOUNDS の形式（`laugh=/sounds/laugh.mp3,down=`）を読む。
+ * 指定のない記号は同梱の音（public/symbols/sounds/{記号}.wav）。
+ * `down=` のように空にした記号は鳴らさない。値全体が `none` なら全部鳴らさない。
+ * 同じサイト内のパスか http(s) の URL だけを受け付け、それ以外の項目は無視する。
+ */
+export const parseCharacterSymbolSounds = (
+  value: string | undefined
+): Record<CharacterSymbolType, string> => {
+  const none = value?.trim().toLowerCase() === 'none'
+  const sounds = Object.fromEntries(
+    CHARACTER_SYMBOLS.map((s) => [
+      s,
+      none ? '' : defaultCharacterSymbolSound(s),
+    ])
+  ) as Record<CharacterSymbolType, string>
+  if (!value || none) return sounds
+  for (const item of value.split(',')) {
+    const index = item.indexOf('=')
+    if (index < 0) continue
+    const key = item.slice(0, index).trim().toLowerCase()
+    const path = item.slice(index + 1).trim()
+    if (!isCharacterSymbolType(key)) continue
+    if (path === '' || path.toLowerCase() === 'none') sounds[key] = ''
+    else if (isSoundPath(path)) sounds[key] = path
+  }
+  return sounds
+}
+
+/**
+ * NEXT_PUBLIC_CHARACTER_SYMBOL_SOUND_VOLUMES の形式（`laugh=0.8,anger=0.3`）を読む。
+ * 記号ごとの音量（0〜1）で、全体の音量に掛ける。指定のない記号は 1。
+ */
+export const parseCharacterSymbolSoundVolumes = (
+  value: string | undefined
+): Record<CharacterSymbolType, number> => {
+  const volumes = Object.fromEntries(
+    CHARACTER_SYMBOLS.map((s) => [s, 1])
+  ) as Record<CharacterSymbolType, number>
+  if (!value) return volumes
+  for (const item of value.split(',')) {
+    const [rawKey, rawVolume] = item.split('=')
+    const key = rawKey?.trim().toLowerCase()
+    const volume = Number(rawVolume?.trim())
+    if (
+      isCharacterSymbolType(key) &&
+      rawVolume?.trim() &&
+      Number.isFinite(volume)
+    ) {
+      volumes[key] = clampVolume(volume)
+    }
+  }
+  return volumes
+}
+
+export type CharacterSymbolSoundSettings = {
+  /** 全体の音量（0〜1）。0 なら鳴らさない */
+  masterVolume: number
+  /** 記号ごとの音のパス。空なら鳴らさない。項目が無ければ同梱の音 */
+  sounds: Partial<Record<CharacterSymbolType, string>>
+  /** 記号ごとの音量（0〜1）。項目が無ければ 1 */
+  volumes: Partial<Record<CharacterSymbolType, number>>
+}
+
+/**
+ * 記号を出すときに鳴らす音と実際の音量（全体 × 記号ごと）を決める。鳴らさないなら null。
+ */
+export const resolveCharacterSymbolSound = (
+  type: CharacterSymbolType,
+  { masterVolume, sounds, volumes }: CharacterSymbolSoundSettings
+): { src: string; volume: number } | null => {
+  const raw = sounds[type]
+  const src = (
+    raw === undefined ? defaultCharacterSymbolSound(type) : raw
+  ).trim()
+  if (!src || !isSoundPath(src)) return null
+  const perSymbol = volumes[type]
+  const volume = clampVolume(
+    (Number.isFinite(masterVolume)
+      ? masterVolume
+      : DEFAULT_CHARACTER_SYMBOL_SOUND_VOLUME) *
+      (perSymbol !== undefined && Number.isFinite(perSymbol) ? perSymbol : 1)
+  )
+  if (volume <= 0) return null
+  return { src, volume }
+}
+
 const SYMBOL_PROMPT_LABELS: Record<CharacterSymbolType, string> = {
   idea: '閃いた・いいことを思いついた（頭の横に電球）',
   notice: '何かに気づいた・ハッとした（頭の横に「！」）',
