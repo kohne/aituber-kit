@@ -1,13 +1,5 @@
 import settingsStore from '@/features/stores/settings'
-import { EMOTIONS } from '@/features/messages/messages'
-
-const escapeRegExp = (value: string) =>
-  value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
-
-const emotionPattern = new RegExp(
-  `\\[(${EMOTIONS.map(escapeRegExp).join('|')})\\]`,
-  'gi'
-)
+import { createEmotionTagPattern } from '@/features/characterSymbol/characterSymbolTypes'
 
 export const AssistantText = ({ message }: { message: string }) => {
   const characterName = settingsStore((s) => s.characterName)
@@ -20,7 +12,7 @@ export const AssistantText = ({ message }: { message: string }) => {
   const shouldShowPresetQuestions =
     showPresetQuestions && presetQuestions.length > 0
   const sanitizedMessage = message
-    .replace(emotionPattern, '')
+    .replace(createEmotionTagPattern(), '')
     .replace(/\[motion:[^\]]*\]/gi, '')
 
   if (assistantTextStyle === 'borderless') {

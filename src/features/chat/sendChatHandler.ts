@@ -19,6 +19,7 @@ import {
   createV2ExternalLinkageChatEvent,
 } from '@/features/externalLinkage/externalLinkageProtocol'
 import { processAIResponse } from './speechPipeline/processAIResponse'
+import { buildCharacterSymbolPrompt } from '@/features/characterSymbol/characterSymbolTypes'
 import presentationStore from '@/features/stores/presentation'
 import { buildPresentationPromptContext } from '@/features/presentation/presentationPromptContext'
 
@@ -246,6 +247,12 @@ export const handleSendChatFn =
           `利用可能なモーション: ${motionIds}\n` +
           '書式: [motion:モーション名]  例: [motion:think]\n' +
           '感情タグと併用可能です。例: [happy][motion:cheer]やったー！'
+      }
+
+      // 閃き・気づき・落ち込みの記号タグの使い方を追加
+      if (ss.characterSymbolEnabled) {
+        systemPrompt +=
+          '\n\n' + buildCharacterSymbolPrompt(ss.characterSymbolFaces)
       }
 
       // IndexedDBから関連する過去の記憶を検索してsystemPromptに追加

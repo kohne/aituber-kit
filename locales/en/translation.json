@@ -976,5 +976,21 @@
     "PositionSize": "Position and Size",
     "PositionInfo": "Can be moved by dragging. On PC, you can zoom in and out with the mouse wheel.",
     "ResetPosition": "Reset Position and Size"
+  },
+  "CharacterSymbol": {
+    "Title": "Symbols (idea, notice, down)",
+    "Description": "When the AI starts a sentence with [idea], [notice] or [down], a symbol appears next to the character's head along with the expression. You can combine it with an expression, like [surprised+idea].",
+    "Faces": "Expression for symbol-only tags",
+    "Try": "Try",
+    "Duration": "Display time",
+    "Scale": "Size",
+    "OffsetX": "Horizontal position",
+    "OffsetY": "Vertical position",
+    "Flip": "Flip horizontally",
+    "Label": {
+      "idea": "Idea (light bulb)",
+      "notice": "Notice (!)",
+      "down": "Down (gloom lines)"
+    }
   }
 }

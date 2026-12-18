@@ -1,7 +1,7 @@
 import Image from 'next/image'
 import { memo, useEffect, useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { EMOTIONS } from '@/features/messages/messages'
+import { createEmotionTagPattern } from '@/features/characterSymbol/characterSymbolTypes'
 
 import homeStore from '@/features/stores/home'
 import settingsStore from '@/features/stores/settings'
@@ -334,7 +334,7 @@ const GlassChat = memo(function GlassChat({
   const showThinkingText = settingsStore((s) => s.showThinkingText)
   const [isLocalExpanded, setIsLocalExpanded] = useState(false)
   const isThinkingExpanded = showThinkingText || isLocalExpanded
-  const emotionPattern = new RegExp(`\\[(${EMOTIONS.join('|')})\\]\\s*`, 'gi')
+  const emotionPattern = createEmotionTagPattern({ trailingSpace: true })
   const processedMessage = message
     .replace(emotionPattern, '')
     .replace(/\[motion:[^\]]*\]\s*/gi, '')
@@ -536,7 +536,7 @@ const ClassicChat = memo(function ClassicChat({
   const showThinkingText = settingsStore((s) => s.showThinkingText)
   const [isLocalExpanded, setIsLocalExpanded] = useState(false)
   const isThinkingExpanded = showThinkingText || isLocalExpanded
-  const emotionPattern = new RegExp(`\\[(${EMOTIONS.join('|')})\\]\\s*`, 'gi')
+  const emotionPattern = createEmotionTagPattern({ trailingSpace: true })
   const processedMessage = message
     .replace(emotionPattern, '')
     .replace(/\[motion:[^\]]*\]\s*/gi, '')

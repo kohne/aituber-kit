@@ -202,6 +202,41 @@ export class Viewer {
     }
   }
 
+  /**
+   * 頭のてっぺんの画面上の位置（ブラウザの表示座標・px）と、頭のおおよその幅。
+   * キャラクターに記号（閃き・気づき・落ち込み）を重ねるときに使う。
+   */
+  public getHeadScreenAnchor(): { x: number; y: number; unit: number } | null {
+    const camera = this._camera
+    const canvas = this._renderer?.domElement
+    const humanoid = this.model?.vrm?.humanoid
+    const head =
+      humanoid?.getRawBoneNode('head') ??
+      humanoid?.getNormalizedBoneNode('head')
+    if (!camera || !canvas || !head) return null
+
+    const rect = canvas.getBoundingClientRect()
+    const center = head.getWorldPosition(new THREE.Vector3())
+    const up = new THREE.Vector3().setFromMatrixColumn(camera.matrixWorld, 1)
+    const right = new THREE.Vector3().setFromMatrixColumn(camera.matrixWorld, 0)
+    // 頭のボーンは首の付け根あたりにあるので、てっぺんはその少し上
+    const top = center.clone().addScaledVector(up, 0.16)
+    const side = top.clone().addScaledVector(right, 0.2)
+
+    const toScreen = (v: THREE.Vector3) => {
+      const p = v.clone().project(camera)
+      return {
+        x: rect.left + ((p.x + 1) / 2) * rect.width,
+        y: rect.top + ((1 - p.y) / 2) * rect.height,
+        behind: p.z > 1,
+      }
+    }
+    const a = toScreen(top)
+    const b = toScreen(side)
+    if (a.behind) return null
+    return { x: a.x, y: a.y, unit: Math.hypot(b.x - a.x, b.y - a.y) }
+  }
+
   public update = () => {
     requestAnimationFrame(this.update)
     const delta = this._clock.getDelta()

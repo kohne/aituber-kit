@@ -14,6 +14,7 @@ import { Toasts } from '@/components/toasts'
 import { WebSocketManager } from '@/components/websocketManager'
 import CharacterPresetMenu from '@/components/characterPresetMenu'
 import ImageOverlay from '@/components/ImageOverlay'
+import CharacterSymbolOverlay from '@/components/characterSymbolOverlay'
 import PresenceManager from '@/components/presenceManager'
 import IdleManager from '@/components/idleManager'
 import GameCommentaryManager from '@/components/gameCommentaryManager'
@@ -131,6 +132,7 @@ const Home = () => {
       ) : (
         <VrmViewer />
       )}
+      <CharacterSymbolOverlay />
       <Form />
       <Menu />
       <ModalImage />

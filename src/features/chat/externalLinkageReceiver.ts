@@ -7,6 +7,7 @@ import externalLinkageWebSocketStore from '@/features/stores/externalLinkageWebS
 import { generateMessageId } from '@/utils/messageUtils'
 import { createExternalLinkageLifecycleEvent } from '@/features/externalLinkage/externalLinkageProtocol'
 import { extractMotionTag } from '@/features/chat/speechPipeline/tagExtractors'
+import { parseEmotionTag } from '@/features/characterSymbol/characterSymbolTypes'
 
 type ExternalSpeechLifecycleState = {
   pendingSpeechCount: number
@@ -208,12 +209,18 @@ export const handleReceiveTextFromWsFn =
         }
         try {
           // 文ごとに音声を生成 & 再生、返答を表示
+          // emotion 欄の "idea" や "sad+down" は表情と記号に分ける
+          const parsed = parseEmotionTag(
+            String(emotion ?? ''),
+            ss.characterSymbolFaces
+          )
           speakCharacter(
             sessionId,
             {
               message: text,
-              emotion: emotion,
+              emotion: parsed?.emotion ?? emotion,
               motion,
+              ...(parsed?.symbol ? { symbol: parsed.symbol } : {}),
             },
             () => {
               // assistantMessage is now derived from chatLog, no need to set it separately

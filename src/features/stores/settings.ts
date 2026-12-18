@@ -6,6 +6,12 @@ import {
   type LiveVoice,
 } from '@/features/live/config'
 import { create } from 'zustand'
+import {
+  CharacterSymbolFaces,
+  CharacterSymbolType,
+  parseCharacterSymbolFaces,
+  parseCharacterSymbolImages,
+} from '@/features/characterSymbol/characterSymbolTypes'
 import { persist } from 'zustand/middleware'
 import { exclusivityMiddleware } from './exclusionMiddleware'
 
@@ -244,6 +250,16 @@ interface Character {
   poseConfigs: PoseConfigItem[]
   thinkingPoseEnabled: boolean
   thinkingPoseId: string
+  // 閃き・気づき・落ち込みの記号（[idea] などのタグ）
+  characterSymbolEnabled: boolean
+  characterSymbolFaces: CharacterSymbolFaces
+  characterSymbolDurationMs: number
+  characterSymbolScale: number
+  characterSymbolOffsetX: number
+  characterSymbolOffsetY: number
+  characterSymbolFlip: boolean
+  /** 記号の画像（.env の NEXT_PUBLIC_CHARACTER_SYMBOL_IMAGES だけで変える。保存しない） */
+  characterSymbolImages: Record<CharacterSymbolType, string>
 }
 
 // Pose config item type
@@ -358,6 +374,19 @@ const parseEnvInt = (value: string | undefined, fallback: number): number => {
 const parseEnvFloat = (value: string | undefined, fallback: number): number => {
   const parsed = parseFloat(value ?? '')
   return Number.isNaN(parsed) ? fallback : parsed
+}
+
+// 範囲つきの数値の環境変数（読めなければ既定値、範囲外は端に寄せる）
+const readNumberEnv = (
+  value: string | undefined,
+  fallback: number,
+  min: number,
+  max: number
+): number => {
+  const parsed = parseFloat(value ?? '')
+  return Number.isFinite(parsed)
+    ? Math.min(Math.max(parsed, min), max)
+    : fallback
 }
 
 // Function to get initial values from environment variables
@@ -797,6 +826,39 @@ const getInitialValuesFromEnv = (): SettingsState => ({
   thinkingPoseEnabled:
     process.env.NEXT_PUBLIC_THINKING_POSE_ENABLED === 'true' || false,
   thinkingPoseId: process.env.NEXT_PUBLIC_THINKING_POSE_ID || 'think',
+  characterSymbolEnabled:
+    process.env.NEXT_PUBLIC_CHARACTER_SYMBOL_ENABLED !== 'false',
+  characterSymbolFaces: parseCharacterSymbolFaces(
+    process.env.NEXT_PUBLIC_CHARACTER_SYMBOL_FACES
+  ),
+  characterSymbolDurationMs: readNumberEnv(
+    process.env.NEXT_PUBLIC_CHARACTER_SYMBOL_DURATION_MS,
+    2500,
+    500,
+    10000
+  ),
+  characterSymbolScale: readNumberEnv(
+    process.env.NEXT_PUBLIC_CHARACTER_SYMBOL_SCALE,
+    1,
+    0.2,
+    3
+  ),
+  characterSymbolOffsetX: readNumberEnv(
+    process.env.NEXT_PUBLIC_CHARACTER_SYMBOL_OFFSET_X,
+    0,
+    -3,
+    3
+  ),
+  characterSymbolOffsetY: readNumberEnv(
+    process.env.NEXT_PUBLIC_CHARACTER_SYMBOL_OFFSET_Y,
+    0,
+    -3,
+    3
+  ),
+  characterSymbolFlip: process.env.NEXT_PUBLIC_CHARACTER_SYMBOL_FLIP === 'true',
+  characterSymbolImages: parseCharacterSymbolImages(
+    process.env.NEXT_PUBLIC_CHARACTER_SYMBOL_IMAGES
+  ),
 
   // Memory settings
   memoryEnabled:
@@ -1454,6 +1516,13 @@ export const selectPersistedSettings = (state: SettingsState) => ({
   kioskNgWordEnabled: state.kioskNgWordEnabled,
   thinkingPoseEnabled: state.thinkingPoseEnabled,
   thinkingPoseId: state.thinkingPoseId,
+  characterSymbolEnabled: state.characterSymbolEnabled,
+  characterSymbolFaces: state.characterSymbolFaces,
+  characterSymbolDurationMs: state.characterSymbolDurationMs,
+  characterSymbolScale: state.characterSymbolScale,
+  characterSymbolOffsetX: state.characterSymbolOffsetX,
+  characterSymbolOffsetY: state.characterSymbolOffsetY,
+  characterSymbolFlip: state.characterSymbolFlip,
   // Game commentary settings
   gameCommentaryEnabled: state.gameCommentaryEnabled,
   gameCommentaryCaptureInterval: state.gameCommentaryCaptureInterval,

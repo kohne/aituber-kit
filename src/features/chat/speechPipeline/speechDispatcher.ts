@@ -2,6 +2,8 @@ import homeStore from '@/features/stores/home'
 import { speakCharacter } from '@/features/messages/speakCharacter'
 import { SpeakQueue } from '@/features/messages/speakQueue'
 import { EmotionType } from '@/features/messages/messages'
+import settingsStore from '@/features/stores/settings'
+import { parseEmotionTag } from '@/features/characterSymbol/characterSymbolTypes'
 import { isSpeakableText } from './tagExtractors'
 import { SpeechEvent } from './types'
 
@@ -108,14 +110,28 @@ const speakOne = (
   displayMessage: string | undefined
 ) => {
   const hs = homeStore.getState()
-  const emotion = event.emotionTag.includes('[')
-    ? (event.emotionTag.slice(1, -1).toLowerCase() as EmotionType)
-    : 'neutral'
+  const ss = settingsStore.getState()
+  // [idea] / [sad+down] のような記号つきのタグは表情と記号に分ける。
+  // 表情にも記号にもならないタグは従来どおりそのまま表情名として渡す。
+  const parsed = event.emotionTag
+    ? parseEmotionTag(event.emotionTag, ss.characterSymbolFaces)
+    : null
+  const emotion: EmotionType =
+    parsed?.emotion ??
+    (event.emotionTag.includes('[')
+      ? (event.emotionTag.slice(1, -1).toLowerCase() as EmotionType)
+      : 'neutral')
+  // 記号はタグを書いた文だけに出す（次のタグまで持ち越すのは表情だけ）
+  const symbol =
+    parsed?.symbol && event.emotionTagExplicit !== false
+      ? parsed.symbol
+      : undefined
 
   const talk = {
     message: event.text,
     emotion,
     motion: event.motionTag || undefined,
+    ...(symbol ? { symbol } : {}),
   }
   let playbackStarted = false
   const onStart = () => {

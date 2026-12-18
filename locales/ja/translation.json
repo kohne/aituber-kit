@@ -976,5 +976,21 @@
       "closed": "会話を終了しました",
       "error": "接続が終了しました"
     }
+  },
+  "CharacterSymbol": {
+    "Title": "記号（閃き・気づき・落ち込み）",
+    "Description": "AIが文頭に [idea]・[notice]・[down] のタグを付けると、表情に加えてキャラクターの頭の横に記号を重ねます。[surprised+idea] のように表情と組み合わせることもできます。",
+    "Faces": "記号だけのタグのときの表情",
+    "Try": "試す",
+    "Duration": "表示時間",
+    "Scale": "大きさ",
+    "OffsetX": "横の位置",
+    "OffsetY": "縦の位置",
+    "Flip": "左右を反転",
+    "Label": {
+      "idea": "閃いた（電球）",
+      "notice": "気づいた（！）",
+      "down": "落ち込んだ（縦線）"
+    }
   }
 }

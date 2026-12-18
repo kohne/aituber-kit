@@ -7,6 +7,7 @@ import {
   CharacterPositionSection,
   CharacterVrmExtrasSection,
   CharacterPromptSection,
+  CharacterSymbolSection,
 } from './character/index'
 import { settingsControlClass } from '@/components/settings/formStyles'
 
@@ -99,6 +100,8 @@ const Character = () => {
             poseConfigs={poseConfigs}
           />
         )}
+
+        <CharacterSymbolSection />
 
         <CharacterPromptSection
           selectAIService={selectAIService}

@@ -220,6 +220,7 @@ const PNGTuberComponent = (): JSX.Element => {
       {/* トランスフォームコンテナ（ズーム・ドラッグ用） */}
       <div
         ref={transformContainerRef}
+        data-character-frame="pngtuber"
         className="absolute inset-0 w-full h-full cursor-grab active:cursor-grabbing"
         style={{
           transform: `translate(${isDragging ? tempOffset.x : pngTuberOffsetX}px, ${isDragging ? tempOffset.y : pngTuberOffsetY}px) scale(${pngTuberScale})`,

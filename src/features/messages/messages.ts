@@ -1,3 +1,5 @@
+import type { CharacterSymbolType } from '@/features/characterSymbol/characterSymbolTypes'
+
 export type Message = {
   id?: string
   role: string // "assistant" | "system" | "user";
@@ -27,6 +29,8 @@ export type Talk = {
   message: string
   buffer?: ArrayBuffer
   motion?: string
+  /** キャラクターの頭の横に重ねる記号（[idea] などのタグから。再生の始まりに出す） */
+  symbol?: CharacterSymbolType
 }
 
 export const splitSentence = (text: string): string[] => {

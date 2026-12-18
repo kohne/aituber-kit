@@ -5,6 +5,7 @@ import {
   processAIResponse,
   handleSendChatFn,
 } from '@/features/chat/handlers'
+import { buildCharacterSymbolPrompt } from '@/features/characterSymbol/characterSymbolTypes'
 import settingsStore from '@/features/stores/settings'
 import homeStore from '@/features/stores/home'
 import { Message } from '@/features/messages/messages'
@@ -179,9 +180,14 @@ const MessageReceiver = () => {
             ]
               .map((m) => `${m.role}: ${m.content}`)
               .join('\n')
-            const systemPrompt = message.useCurrentSystemPrompt
+            const basePrompt = message.useCurrentSystemPrompt
               ? ss.systemPrompt
               : message.systemPrompt
+            // 閃き・気づき・落ち込みの記号タグの使い方を足す
+            const systemPrompt =
+              basePrompt && ss.characterSymbolEnabled
+                ? `${basePrompt}\n\n${buildCharacterSymbolPrompt(ss.characterSymbolFaces)}`
+                : basePrompt
             const messages: Message[] = [
               {
                 role: 'system',

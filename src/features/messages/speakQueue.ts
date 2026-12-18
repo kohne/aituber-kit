@@ -2,6 +2,10 @@ import { logger } from '@/lib/logger'
 import { Talk } from './messages'
 import homeStore from '@/features/stores/home'
 import { getCharacterRenderer } from './characterRenderer'
+import {
+  clearCharacterSymbol,
+  showCharacterSymbol,
+} from '@/features/characterSymbol/characterSymbolStore'
 
 type SpeakTaskBase = {
   sessionId: string
@@ -100,6 +104,7 @@ export class SpeakQueue {
     SpeakQueue.stopScope = 'all'
     instance.clearQueue()
     SpeakQueue.stopCurrentModelSpeaking()
+    clearCharacterSymbol()
     homeStore.setState({ isSpeaking: false, activeSpeech: null })
   }
 
@@ -240,6 +245,7 @@ export class SpeakQueue {
           const observer = {
             onPlaybackStart: () => {
               homeStore.setState({ activeSpeech })
+              if (task.talk.symbol) showCharacterSymbol(task.talk.symbol)
               task.onPlaybackStart?.()
             },
           }

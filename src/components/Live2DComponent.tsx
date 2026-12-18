@@ -402,6 +402,7 @@ const Live2DComponent = (): JSX.Element => {
     <div className="relative h-screen w-screen">
       <canvas
         ref={canvasContainerRef}
+        data-character-canvas="live2d"
         className="w-full h-full"
         onContextMenu={(e) => e.preventDefault()}
       />
