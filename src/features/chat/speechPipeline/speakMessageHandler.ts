@@ -2,6 +2,7 @@ import { generateMessageId } from '@/utils/messageUtils'
 import { getFirstSpeechCommaMinChars, SpeechSegmenter } from './speechSegmenter'
 import { NormalizedMessageLogWriter } from './messageLogWriter'
 import { createSpeechDispatcher } from './speechDispatcher'
+import { stripEffectTags } from './effectTags'
 import { SegmenterEvent } from './types'
 import settingsStore from '@/features/stores/settings'
 
@@ -131,7 +132,7 @@ export const speakMessageHandler = async (
   const alignedDisplayMessages = hasSeparateDisplayMessage
     ? alignDisplayMessagesToSpeech(
         speechEvents.map(({ text }) => text),
-        normalizedDisplayMessage ?? ''
+        stripEffectTags(normalizedDisplayMessage ?? '')
       )
     : undefined
   const dispatcher = createSpeechDispatcher(sessionId, {

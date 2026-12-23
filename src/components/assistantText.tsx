@@ -1,5 +1,6 @@
 import settingsStore from '@/features/stores/settings'
 import { createEmotionTagPattern } from '@/features/characterSymbol/characterSymbolTypes'
+import { stripEffectTags } from '@/features/chat/speechPipeline/effectTags'
 
 export const AssistantText = ({ message }: { message: string }) => {
   const characterName = settingsStore((s) => s.characterName)
@@ -11,7 +12,7 @@ export const AssistantText = ({ message }: { message: string }) => {
   // Check if preset questions should be shown AND there are actual questions
   const shouldShowPresetQuestions =
     showPresetQuestions && presetQuestions.length > 0
-  const sanitizedMessage = message
+  const sanitizedMessage = stripEffectTags(message)
     .replace(createEmotionTagPattern(), '')
     .replace(/\[motion:[^\]]*\]/gi, '')
 

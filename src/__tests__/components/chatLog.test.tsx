@@ -210,6 +210,40 @@ describe('ChatLog', () => {
     expect(container.querySelector('.cursor-ew-resize')).not.toBeNull()
   })
 
+  it.each(['glass', 'classic'])(
+    'hides stage effect tags in assistant messages (%s)',
+    (chatLogStyle) => {
+      mockSettingsStore.mockImplementation((selector) =>
+        selector({
+          characterName: 'Character',
+          userDisplayName: 'User',
+          chatLogWidth: 400,
+          chatLogPosition: 'left',
+          chatLogStyle,
+          chatLogEdgeOffset: null,
+          showThinkingText: false,
+        } as any)
+      )
+      mockHomeStore.mockImplementation((selector) =>
+        selector({
+          chatLog: [
+            { role: 'user', content: '[画像:猫]って何？' },
+            {
+              role: 'assistant',
+              content: '[happy][効果音:拍手]やったー！[画像:ツリー]見て[注]！',
+            },
+          ],
+        } as any)
+      )
+
+      const { container } = render(<ChatLog />)
+
+      expect(container).toHaveTextContent('やったー！見て[注]！')
+      expect(container).not.toHaveTextContent('効果音')
+      expect(container).toHaveTextContent('[画像:猫]って何？')
+    }
+  )
+
   it('resizes the edge offset when dragging the outer handle', async () => {
     mockSettingsStore.mockImplementation((selector) => {
       const state = {

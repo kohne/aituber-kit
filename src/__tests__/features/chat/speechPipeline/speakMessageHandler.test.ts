@@ -121,4 +121,33 @@ describe('speakMessageHandler', () => {
       },
     ])
   })
+
+  it('演出タグを発話・字幕・chatLogに出さない', async () => {
+    await speakMessageHandler(
+      '[happy][効果音:拍手]できました！[画像:ツリー]これはツリーです。',
+      {
+        speechSessionId: 'presentation-3',
+        displayMessage:
+          '[効果音:ジャジャーン！]できました！[画像:ツリー]これはTreeです。',
+      }
+    )
+
+    expect(
+      (speakCharacter as jest.Mock).mock.calls.map((call) => ({
+        speech: call[1].message,
+        emotion: call[1].emotion,
+        display: call[4],
+      }))
+    ).toEqual([
+      { speech: 'できました！', emotion: 'happy', display: 'できました！' },
+      {
+        speech: 'これはツリーです。',
+        emotion: 'happy',
+        display: 'これはTreeです。',
+      },
+    ])
+    expect(upsertMessage).toHaveBeenLastCalledWith(
+      expect.objectContaining({ content: 'できました！ これはTreeです。' })
+    )
+  })
 })

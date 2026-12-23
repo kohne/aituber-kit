@@ -1,4 +1,5 @@
 import { SegmenterEvent } from './types'
+import { EffectTagFilter } from './effectTags'
 import { SpeechLinkFilter } from './speechLinkFilter'
 import {
   extractEmotion,
@@ -44,6 +45,8 @@ export function getFirstSpeechCommaMinChars(voice: string): number {
  *   コード区切りの可能性があるチャンク末尾のバッククォート断片のみ。
  * - 発話カーソル（speechBuffer）: 文の確定（extractSentence）を待つ。
  * - タグ持ち越し: 次のタグ・コードブロック境界・改行・flushまで持続する。
+ * - 演出タグ（`[効果音:拍手]` など）: 発話カーソルへ渡す前に取り除く。
+ *   表示カーソルにはそのまま流す（応答コールバックの本文に残すため）。
  */
 export class SpeechSegmenter {
   private mode: 'text' | 'code' = 'text'
@@ -60,6 +63,7 @@ export class SpeechSegmenter {
   private hasEmittedSpeech = false
   private readonly firstSpeechCommaMinChars: number
   private readonly linkFilter?: SpeechLinkFilter
+  private readonly effectTagFilter = new EffectTagFilter()
 
   constructor(options: SpeechSegmenterOptions = {}) {
     this.firstSpeechCommaMinChars =
@@ -138,11 +142,16 @@ export class SpeechSegmenter {
   }
 
   private appendSpeechText(text: string) {
-    this.speechBuffer += this.linkFilter?.push(text) ?? text
+    this.speechBuffer += this.effectTagFilter.push(
+      this.linkFilter?.push(text) ?? text
+    )
   }
 
   private flushSpeech(events: SegmenterEvent[]) {
-    this.speechBuffer += this.linkFilter?.push('', true) ?? ''
+    this.speechBuffer += this.effectTagFilter.push(
+      this.linkFilter?.push('', true) ?? ''
+    )
+    this.speechBuffer += this.effectTagFilter.flush()
     this.drainSentences(events, { force: true })
   }
 
