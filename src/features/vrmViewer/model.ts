@@ -12,7 +12,7 @@ import { VRMLookAtSmootherLoaderPlugin } from '@/lib/VRMLookAtSmootherLoaderPlug
 import { LipSync } from '../lipSync/lipSync'
 import { EmoteController } from '../emoteController/emoteController'
 import { Talk } from '../messages/messages'
-import { PoseManager } from '@/lib/VRMAnimation/poseManager'
+import { FADE_DURATION, PoseManager } from '@/lib/VRMAnimation/poseManager'
 import settingsStore from '@/features/stores/settings'
 import type { PlaybackObserver } from '../messages/characterRenderer'
 
@@ -66,7 +66,10 @@ export class Model {
   }
 
   /**
-   * VRMアニメーションを読み込む
+   * VRMアニメーションを読み込み、再生中の動きから切り替える
+   *
+   * AnimationMixerは再生中のアクションを重みで平均するため、前の動きを
+   * 止めないと新しい動きと半分ずつ混ざる。前の動きはここでフェードアウトする。
    *
    * https://github.com/vrm-c/vrm-specification/blob/master/specification/VRMC_vrm_animation-1.0/README.ja.md
    */
@@ -78,7 +81,19 @@ export class Model {
 
     const clip = vrmAnimation.createAnimationClip(vrm)
     const action = mixer.clipAction(clip)
+    const previousAction = this.currentAction
     this.currentAction = action
+
+    if (this.poseManager.isActive) {
+      // ポーズ中は前の動きが既にフェードアウト済みなので、ポーズを解除して切り替える
+      this.poseManager.resetToIdle(this)
+      return
+    }
+
+    if (previousAction) {
+      previousAction.fadeOut(FADE_DURATION)
+      action.fadeIn(FADE_DURATION)
+    }
     action.play()
   }
 

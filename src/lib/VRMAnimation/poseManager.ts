@@ -6,7 +6,7 @@ import { loadPoseFromJSON } from '@/lib/VRMAnimation/loadPoseFromJSON'
 import { loadVRMAnimation } from '@/lib/VRMAnimation/loadVRMAnimation'
 import { buildUrl } from '@/utils/buildUrl'
 
-const FADE_DURATION = 0.5
+export const FADE_DURATION = 0.5
 
 interface PoseState {
   poseAction: THREE.AnimationAction

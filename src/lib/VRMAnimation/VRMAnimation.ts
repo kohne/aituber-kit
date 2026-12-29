@@ -70,8 +70,9 @@ export class VRMAnimation {
 
       if (nodeName != null) {
         const animationY = this.restHipsPosition.y
-        const humanoidY =
-          humanoid.getNormalizedAbsolutePose().hips!.position![1]
+        // 再生中の姿勢ではなく基準姿勢の腰の高さと比べる
+        // （動いている最中に読み込むと、その瞬間の腰の高さで移動量が変わるため）
+        const humanoidY = humanoid.normalizedRestPose.hips!.position![1]
         const scale = humanoidY / animationY
 
         const track = origTrack.clone()
