@@ -209,6 +209,8 @@ export const getTabGroups = (t: (key: string) => string): TabGroup[] => [
           'テーマ',
           '背景',
           'アシスタントテキスト',
+          '回答欄',
+          '字幕',
           'コントロールパネル',
           'ショートカット',
         ],

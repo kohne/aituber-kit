@@ -1,5 +1,12 @@
 import { z } from 'zod'
 
+import {
+  ASSISTANT_TEXT_DESIGN_DEFAULTS,
+  ASSISTANT_TEXT_LIMITS,
+  type AssistantTextDesign,
+  type AssistantTextNumberKey,
+  isHexColor,
+} from '@/features/assistantText/design'
 import { AI_SERVICES } from '@/features/constants/settings'
 import settingsStore, {
   CURRENT_SETTINGS_VERSION,
@@ -152,9 +159,21 @@ const matchesTopLevelType = (
 
 const constrainedSettingSchemas = new Map<keyof PersistedSettings, z.ZodType>([
   ['selectAIService', z.enum(AI_SERVICES)],
-  ['modelType', z.enum(['vrm', 'live2d', 'pngtuber'])],
+  ['modelType', z.enum(['vrm', 'live2d', 'pngtuber', 'emotionface'])],
   ['temperature', z.number().min(0).max(2)],
   ['maxPastMessages', z.number().int().min(1).max(9999)],
+  ...Object.entries(ASSISTANT_TEXT_LIMITS).map(
+    ([key, { min, max }]): [keyof PersistedSettings, z.ZodType] => [
+      key as AssistantTextNumberKey,
+      z.number().min(min).max(max),
+    ]
+  ),
+  ...Object.entries(ASSISTANT_TEXT_DESIGN_DEFAULTS)
+    .filter(([, value]) => typeof value === 'string')
+    .map(([key]): [keyof PersistedSettings, z.ZodType] => [
+      key as keyof AssistantTextDesign,
+      z.string().refine(isHexColor),
+    ]),
 ])
 
 export const isEnvironmentSettingsOverrideEnabled = () =>

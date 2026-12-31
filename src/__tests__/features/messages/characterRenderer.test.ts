@@ -30,6 +30,20 @@ jest.mock('@/features/pngTuber/pngTuberHandler', () => ({
   },
 }))
 
+const mockEmotionFaceSpeak = jest.fn().mockResolvedValue(undefined)
+const mockEmotionFaceSpeakStream = jest.fn().mockResolvedValue(undefined)
+const mockEmotionFaceStopSpeaking = jest.fn()
+const mockEmotionFaceResetToIdle = jest.fn().mockResolvedValue(undefined)
+jest.mock('@/features/emotionFace/emotionFaceHandler', () => ({
+  EmotionFaceHandler: {
+    speak: (...args: unknown[]) => mockEmotionFaceSpeak(...args),
+    speakPcm16Stream: (...args: unknown[]) =>
+      mockEmotionFaceSpeakStream(...args),
+    stopSpeaking: (...args: unknown[]) => mockEmotionFaceStopSpeaking(...args),
+    resetToIdle: (...args: unknown[]) => mockEmotionFaceResetToIdle(...args),
+  },
+}))
+
 import { getCharacterRenderer } from '@/features/messages/characterRenderer'
 import type { Talk } from '@/features/messages/messages'
 
@@ -65,6 +79,28 @@ describe('getCharacterRenderer', () => {
     expect(mockPNGSpeak).toHaveBeenCalledWith(buffer, talk, true)
     expect(mockPNGStopSpeaking).toHaveBeenCalled()
     expect(mockPNGResetToIdle).toHaveBeenCalled()
+  })
+
+  it('dispatches to EmotionFaceHandler when modelType is emotionface', async () => {
+    mockSettingsGetState.mockReturnValue({ modelType: 'emotionface' })
+    // 表示は別ページが担当するので、VRM モデルが無くても null にならない
+    mockHomeGetState.mockReturnValue({ viewer: { model: undefined } })
+    const renderer = getCharacterRenderer()
+
+    await renderer?.speak(buffer, talk, true)
+    await renderer?.stopSpeaking()
+    await renderer?.resetToIdle()
+
+    expect(mockEmotionFaceSpeak).toHaveBeenCalledWith(
+      buffer,
+      talk,
+      true,
+      undefined
+    )
+    expect(mockEmotionFaceStopSpeaking).toHaveBeenCalled()
+    expect(mockEmotionFaceResetToIdle).toHaveBeenCalled()
+    expect(mockLive2DSpeak).not.toHaveBeenCalled()
+    expect(mockPNGSpeak).not.toHaveBeenCalled()
   })
 
   it('dispatches to the VRM viewer model when modelType is vrm', async () => {

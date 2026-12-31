@@ -3,13 +3,14 @@ import settingsStore from '@/features/stores/settings'
 import { Talk } from './messages'
 import { Live2DHandler } from './live2dHandler'
 import { PNGTuberHandler } from '@/features/pngTuber/pngTuberHandler'
+import { EmotionFaceHandler } from '@/features/emotionFace/emotionFaceHandler'
 
 export type PlaybackObserver = {
   onPlaybackStart?: () => void
 }
 
 /**
- * VRM / Live2D / PNGTuber の3実装が慣習のみで共有していた speak() 系メソッドの共通インターフェース。
+ * VRM / Live2D / PNGTuber / EmotionFace の4実装が慣習のみで共有していた speak() 系メソッドの共通インターフェース。
  * PNGTuberは talk.emotion / talk.motion を無視するが、型としては同じシグネチャで受け取る（対応しないだけ）。
  */
 export interface CharacterRenderer {
@@ -55,6 +56,18 @@ export function getCharacterRenderer(): CharacterRenderer | null {
           : PNGTuberHandler.speak(buffer, talk, isNeedDecode),
       stopSpeaking: () => PNGTuberHandler.stopSpeaking(),
       resetToIdle: () => PNGTuberHandler.resetToIdle(),
+    }
+  }
+
+  if (ss.modelType === 'emotionface') {
+    // キャラクターの描画は別ページ(emotion-face)が担当し、ここでは音声再生と送信だけを行う
+    return {
+      speak: (buffer, talk, isNeedDecode, observer) =>
+        EmotionFaceHandler.speak(buffer, talk, isNeedDecode, observer),
+      speakPcm16Stream: (stream, talk, sampleRate, observer) =>
+        EmotionFaceHandler.speakPcm16Stream(stream, talk, sampleRate, observer),
+      stopSpeaking: () => EmotionFaceHandler.stopSpeaking(),
+      resetToIdle: () => EmotionFaceHandler.resetToIdle(),
     }
   }
 

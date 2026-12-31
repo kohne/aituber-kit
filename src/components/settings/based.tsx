@@ -12,6 +12,7 @@ import { ToggleSwitch } from '../toggleSwitch'
 import { IMAGE_CONSTANTS } from '@/constants/images'
 import { useRestrictedMode } from '@/hooks/useRestrictedMode'
 import { languageOptions } from '@/components/settings/languageOptions'
+import { AssistantTextSettings } from '@/components/settings/assistantTextSettings'
 import { settingsControlClass } from '@/components/settings/formStyles'
 import { KeyboardShortcutInput } from '@/components/settings/KeyboardShortcutInput'
 import {
@@ -265,6 +266,7 @@ const Based = () => {
           </div>
         </div>
       )}
+      {showAssistantText && <AssistantTextSettings />}
 
       {/* 会話ログ表示状態設定 */}
       <div className="my-6">

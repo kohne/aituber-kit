@@ -9,6 +9,7 @@ import ModalImage from '@/components/modalImage'
 import VrmViewer from '@/components/vrmViewer'
 import Live2DViewer from '@/components/live2DViewer'
 import PNGTuberViewer from '@/components/pngTuberViewer'
+import EmotionFaceViewer from '@/components/emotionFaceViewer'
 import { Toasts } from '@/components/toasts'
 import { WebSocketManager } from '@/components/websocketManager'
 import CharacterPresetMenu from '@/components/characterPresetMenu'
@@ -125,6 +126,9 @@ const Home = () => {
         <Live2DViewer />
       ) : modelType === 'pngtuber' ? (
         <PNGTuberViewer />
+      ) : modelType === 'emotionface' ? (
+        // 立ち絵は emotion-face の表示ページを埋め込んで出す
+        <EmotionFaceViewer />
       ) : (
         <VrmViewer />
       )}

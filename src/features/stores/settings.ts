@@ -9,6 +9,11 @@ import { create } from 'zustand'
 import { persist } from 'zustand/middleware'
 import { exclusivityMiddleware } from './exclusionMiddleware'
 
+import {
+  ASSISTANT_TEXT_DESIGN_DEFAULTS,
+  parseColor,
+  parseLimitedNumber,
+} from '@/features/assistantText/design'
 import { KoeiroParam, DEFAULT_PARAM } from '@/features/constants/koeiroParam'
 import {
   MemoryConfig,
@@ -199,6 +204,19 @@ interface Character {
   selectedPresetIndex: number
   showAssistantText: boolean
   assistantTextStyle: 'bubble' | 'borderless'
+  assistantTextHideSeconds: number
+  assistantTextMaxLines: number
+  assistantTextCustomDesign: boolean
+  assistantTextFontSize: number
+  assistantTextColor: string
+  assistantTextOutlineWidth: number
+  assistantTextOutlineColor: string
+  assistantTextBackgroundColor: string
+  assistantTextBackgroundOpacity: number
+  assistantTextBorderRadius: number
+  assistantTextNameColor: string
+  assistantTextMaxWidth: number
+  assistantTextBottomOffset: number
   showCharacterName: boolean
   systemPrompt: string
   selectedVrmPath: string
@@ -227,6 +245,11 @@ interface Character {
   pngTuberScale: number
   pngTuberOffsetX: number
   pngTuberOffsetY: number
+  // EmotionFace: 別ページ（emotion-face）へ感情と音量を送るための設定
+  emotionFaceUrl: string
+  emotionFaceScale: number
+  emotionFaceOffsetX: number
+  emotionFaceOffsetY: number
   poseConfigs: PoseConfigItem[]
   thinkingPoseEnabled: boolean
   thinkingPoseId: string
@@ -303,7 +326,7 @@ interface General {
 }
 
 interface ModelType {
-  modelType: 'vrm' | 'live2d' | 'pngtuber'
+  modelType: 'vrm' | 'live2d' | 'pngtuber' | 'emotionface'
 }
 
 // Presence detection sensitivity type
@@ -543,6 +566,66 @@ const getInitialValuesFromEnv = (): SettingsState => ({
     process.env.NEXT_PUBLIC_ASSISTANT_TEXT_STYLE === 'borderless'
       ? 'borderless'
       : 'bubble',
+  assistantTextHideSeconds: parseLimitedNumber(
+    'assistantTextHideSeconds',
+    process.env.NEXT_PUBLIC_ASSISTANT_TEXT_HIDE_SECONDS,
+    0
+  ),
+  assistantTextMaxLines: Math.round(
+    parseLimitedNumber(
+      'assistantTextMaxLines',
+      process.env.NEXT_PUBLIC_ASSISTANT_TEXT_MAX_LINES,
+      4
+    )
+  ),
+  assistantTextCustomDesign:
+    process.env.NEXT_PUBLIC_ASSISTANT_TEXT_CUSTOM_DESIGN === 'true',
+  assistantTextFontSize: parseLimitedNumber(
+    'assistantTextFontSize',
+    process.env.NEXT_PUBLIC_ASSISTANT_TEXT_FONT_SIZE,
+    ASSISTANT_TEXT_DESIGN_DEFAULTS.assistantTextFontSize
+  ),
+  assistantTextColor: parseColor(
+    process.env.NEXT_PUBLIC_ASSISTANT_TEXT_COLOR,
+    ASSISTANT_TEXT_DESIGN_DEFAULTS.assistantTextColor
+  ),
+  assistantTextOutlineWidth: parseLimitedNumber(
+    'assistantTextOutlineWidth',
+    process.env.NEXT_PUBLIC_ASSISTANT_TEXT_OUTLINE_WIDTH,
+    ASSISTANT_TEXT_DESIGN_DEFAULTS.assistantTextOutlineWidth
+  ),
+  assistantTextOutlineColor: parseColor(
+    process.env.NEXT_PUBLIC_ASSISTANT_TEXT_OUTLINE_COLOR,
+    ASSISTANT_TEXT_DESIGN_DEFAULTS.assistantTextOutlineColor
+  ),
+  assistantTextBackgroundColor: parseColor(
+    process.env.NEXT_PUBLIC_ASSISTANT_TEXT_BACKGROUND_COLOR,
+    ASSISTANT_TEXT_DESIGN_DEFAULTS.assistantTextBackgroundColor
+  ),
+  assistantTextBackgroundOpacity: parseLimitedNumber(
+    'assistantTextBackgroundOpacity',
+    process.env.NEXT_PUBLIC_ASSISTANT_TEXT_BACKGROUND_OPACITY,
+    ASSISTANT_TEXT_DESIGN_DEFAULTS.assistantTextBackgroundOpacity
+  ),
+  assistantTextBorderRadius: parseLimitedNumber(
+    'assistantTextBorderRadius',
+    process.env.NEXT_PUBLIC_ASSISTANT_TEXT_BORDER_RADIUS,
+    ASSISTANT_TEXT_DESIGN_DEFAULTS.assistantTextBorderRadius
+  ),
+  assistantTextNameColor: parseColor(
+    process.env.NEXT_PUBLIC_ASSISTANT_TEXT_NAME_COLOR,
+    ASSISTANT_TEXT_DESIGN_DEFAULTS.assistantTextNameColor
+  ),
+  assistantTextMaxWidth: parseLimitedNumber(
+    'assistantTextMaxWidth',
+    process.env.NEXT_PUBLIC_ASSISTANT_TEXT_MAX_WIDTH,
+    ASSISTANT_TEXT_DESIGN_DEFAULTS.assistantTextMaxWidth
+  ),
+  assistantTextBottomOffset: parseLimitedNumber(
+    'assistantTextBottomOffset',
+    process.env.NEXT_PUBLIC_ASSISTANT_TEXT_BOTTOM_OFFSET,
+    ASSISTANT_TEXT_DESIGN_DEFAULTS.assistantTextBottomOffset
+  ),
   showCharacterName:
     process.env.NEXT_PUBLIC_SHOW_CHARACTER_NAME === 'true' ? true : false,
   systemPrompt:
@@ -724,6 +807,7 @@ const getInitialValuesFromEnv = (): SettingsState => ({
       | 'vrm'
       | 'live2d'
       | 'pngtuber'
+      | 'emotionface'
       | undefined) || 'vrm',
   selectedPNGTuberPath:
     process.env.NEXT_PUBLIC_SELECTED_PNGTUBER_PATH || '/pngtuber/nike01',
@@ -744,6 +828,14 @@ const getInitialValuesFromEnv = (): SettingsState => ({
     parseFloat(process.env.NEXT_PUBLIC_PNGTUBER_OFFSET_X || '0') || 0,
   pngTuberOffsetY:
     parseFloat(process.env.NEXT_PUBLIC_PNGTUBER_OFFSET_Y || '0') || 0,
+  emotionFaceUrl:
+    process.env.NEXT_PUBLIC_EMOTION_FACE_URL || 'ws://localhost:8765/ws',
+  emotionFaceScale:
+    parseFloat(process.env.NEXT_PUBLIC_EMOTION_FACE_SCALE || '1.0') || 1.0,
+  emotionFaceOffsetX:
+    parseFloat(process.env.NEXT_PUBLIC_EMOTION_FACE_OFFSET_X || '0') || 0,
+  emotionFaceOffsetY:
+    parseFloat(process.env.NEXT_PUBLIC_EMOTION_FACE_OFFSET_Y || '0') || 0,
   poseConfigs: [
     { id: 'think', json: '/poses/think.json' },
     { id: 'cheer', json: '/poses/cheer.json' },
@@ -1239,6 +1331,19 @@ export const selectPersistedSettings = (state: SettingsState) => ({
   selectedPresetIndex: state.selectedPresetIndex,
   showAssistantText: state.showAssistantText,
   assistantTextStyle: state.assistantTextStyle,
+  assistantTextHideSeconds: state.assistantTextHideSeconds,
+  assistantTextMaxLines: state.assistantTextMaxLines,
+  assistantTextCustomDesign: state.assistantTextCustomDesign,
+  assistantTextFontSize: state.assistantTextFontSize,
+  assistantTextColor: state.assistantTextColor,
+  assistantTextOutlineWidth: state.assistantTextOutlineWidth,
+  assistantTextOutlineColor: state.assistantTextOutlineColor,
+  assistantTextBackgroundColor: state.assistantTextBackgroundColor,
+  assistantTextBackgroundOpacity: state.assistantTextBackgroundOpacity,
+  assistantTextBorderRadius: state.assistantTextBorderRadius,
+  assistantTextNameColor: state.assistantTextNameColor,
+  assistantTextMaxWidth: state.assistantTextMaxWidth,
+  assistantTextBottomOffset: state.assistantTextBottomOffset,
   showCharacterName: state.showCharacterName,
   systemPrompt: state.systemPrompt,
   selectLanguage: state.selectLanguage,
@@ -1284,6 +1389,10 @@ export const selectPersistedSettings = (state: SettingsState) => ({
   pngTuberScale: state.pngTuberScale,
   pngTuberOffsetX: state.pngTuberOffsetX,
   pngTuberOffsetY: state.pngTuberOffsetY,
+  emotionFaceUrl: state.emotionFaceUrl,
+  emotionFaceScale: state.emotionFaceScale,
+  emotionFaceOffsetX: state.emotionFaceOffsetX,
+  emotionFaceOffsetY: state.emotionFaceOffsetY,
   poseConfigs: state.poseConfigs,
   neutralEmotions: state.neutralEmotions,
   happyEmotions: state.happyEmotions,

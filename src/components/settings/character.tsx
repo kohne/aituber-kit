@@ -22,6 +22,10 @@ const Character = () => {
     pngTuberChromaKeyColor,
     pngTuberChromaKeyTolerance,
     modelType,
+    emotionFaceUrl,
+    emotionFaceScale,
+    emotionFaceOffsetX,
+    emotionFaceOffsetY,
     fixedCharacterPosition,
     selectAIService,
     systemPrompt,
@@ -71,6 +75,10 @@ const Character = () => {
 
         <CharacterModelSection
           modelType={modelType}
+          emotionFaceUrl={emotionFaceUrl}
+          emotionFaceScale={emotionFaceScale}
+          emotionFaceOffsetX={emotionFaceOffsetX}
+          emotionFaceOffsetY={emotionFaceOffsetY}
           selectedVrmPath={selectedVrmPath}
           selectedLive2DPath={selectedLive2DPath}
           selectedPNGTuberPath={selectedPNGTuberPath}
@@ -80,8 +88,9 @@ const Character = () => {
           pngTuberChromaKeyTolerance={pngTuberChromaKeyTolerance}
         />
 
-        {/* Character Position Controls - VRM/Live2D only (PNGTuber uses scale/offset in viewer) */}
-        {modelType !== 'pngtuber' && (
+        {/* Character Position Controls - VRM/Live2D only
+            (PNGTuber uses scale/offset in viewer, EmotionFace is rendered by a separate page) */}
+        {modelType !== 'pngtuber' && modelType !== 'emotionface' && (
           <CharacterPositionSection
             modelType={modelType}
             fixedCharacterPosition={fixedCharacterPosition}

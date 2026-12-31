@@ -11,9 +11,15 @@ import { useLive2DEnabled } from '@/hooks/useLive2DEnabled'
 import { useRestrictedMode } from '@/hooks/useRestrictedMode'
 import { Live2DSettingsForm } from './Live2DSettingsForm'
 import { settingsControlClass } from '@/components/settings/formStyles'
+import { emotionFaceClient } from '@/features/emotionFace/emotionFaceClient'
+import { toEmotionFacePageUrl } from '@/features/emotionFace/emotionFacePageUrl'
 
 interface CharacterModelSectionProps {
   modelType: SettingsState['modelType']
+  emotionFaceUrl: string
+  emotionFaceScale: number
+  emotionFaceOffsetX: number
+  emotionFaceOffsetY: number
   selectedVrmPath: string
   selectedLive2DPath: string
   selectedPNGTuberPath: string
@@ -25,6 +31,10 @@ interface CharacterModelSectionProps {
 
 export const CharacterModelSection = ({
   modelType,
+  emotionFaceUrl,
+  emotionFaceScale,
+  emotionFaceOffsetX,
+  emotionFaceOffsetY,
   selectedVrmPath,
   selectedLive2DPath,
   selectedPNGTuberPath,
@@ -122,6 +132,8 @@ export const CharacterModelSection = ({
       })
   }, [])
 
+  const emotionFacePageUrl = toEmotionFacePageUrl(emotionFaceUrl)
+
   const handleVrmUpload = async (file: File) => {
     const formData = new FormData()
     formData.append('file', file)
@@ -186,6 +198,16 @@ export const CharacterModelSection = ({
           onClick={() => settingsStore.setState({ modelType: 'pngtuber' })}
         >
           {i18n.language === 'ja' ? '動くPNGTuber' : 'MotionPNGTuber'}
+        </button>
+        <button
+          className={`px-4 py-2 rounded-lg ml-2 ${
+            modelType === 'emotionface'
+              ? 'bg-primary text-theme'
+              : 'bg-white hover:bg-white-hover'
+          }`}
+          onClick={() => settingsStore.setState({ modelType: 'emotionface' })}
+        >
+          EmotionFace
         </button>
       </div>
 
@@ -433,6 +455,118 @@ export const CharacterModelSection = ({
               }}
             >
               {t('PNGTuber.ResetPosition')}
+            </TextButton>
+          </div>
+        </>
+      )}
+
+      {modelType === 'emotionface' && (
+        <>
+          <div className="my-2 text-sm whitespace-pre-wrap">
+            {i18n.language === 'ja'
+              ? '立ち絵は emotion-face の表示ページを画面に埋め込んで表示します。\nこの設定が選ばれている間だけ、感情と音量(RMS)をそのページへ送信します。\nリレーサーバ（node emotion-face/server/relay.js）を起動しておいてください。'
+              : 'The character is shown by embedding the emotion-face page into this screen.\nEmotion and volume (RMS) are sent to that page only while this option is selected.\nThe relay server (node emotion-face/server/relay.js) must be running.'}
+          </div>
+          <div className="my-4">
+            <div className="font-bold mb-2">
+              {i18n.language === 'ja'
+                ? '送信先 WebSocket URL'
+                : 'Target WebSocket URL'}
+            </div>
+            <input
+              className={settingsControlClass.medium}
+              type="text"
+              placeholder="ws://localhost:8765/ws"
+              value={emotionFaceUrl}
+              onChange={(e) =>
+                settingsStore.setState({ emotionFaceUrl: e.target.value })
+              }
+            />
+          </div>
+          <div className="my-4 text-sm">
+            {i18n.language === 'ja' ? '表示ページ: ' : 'Display page: '}
+            <span className="font-mono">{emotionFacePageUrl ?? '-'}</span>
+          </div>
+
+          <div className="my-4">
+            <TextButton
+              onClick={() => {
+                emotionFaceClient.sync()
+                emotionFaceClient.sendEmotion('happy')
+              }}
+            >
+              {i18n.language === 'ja'
+                ? 'テスト送信 (happy)'
+                : 'Send test (happy)'}
+            </TextButton>
+          </div>
+
+          {/* 立ち絵の大きさ・位置。表示ページ側は等倍で中央寄せするだけなので、
+              埋め込んだ枠ごとここで動かす */}
+          <div className="my-4">
+            <div className="font-bold">
+              {i18n.language === 'ja' ? '大きさ' : 'Scale'}:{' '}
+              {emotionFaceScale.toFixed(2)}
+            </div>
+            <input
+              type="range"
+              min="0.3"
+              max="2"
+              step="0.01"
+              value={emotionFaceScale}
+              onChange={(e) =>
+                settingsStore.setState({
+                  emotionFaceScale: parseFloat(e.target.value),
+                })
+              }
+              className="mt-2 mb-4 input-range"
+            />
+            <div className="font-bold">
+              {i18n.language === 'ja' ? '横位置' : 'Offset X'}:{' '}
+              {emotionFaceOffsetX}px
+            </div>
+            <input
+              type="range"
+              min="-960"
+              max="960"
+              step="1"
+              value={emotionFaceOffsetX}
+              onChange={(e) =>
+                settingsStore.setState({
+                  emotionFaceOffsetX: parseInt(e.target.value, 10),
+                })
+              }
+              className="mt-2 mb-4 input-range"
+            />
+            <div className="font-bold">
+              {i18n.language === 'ja' ? '縦位置' : 'Offset Y'}:{' '}
+              {emotionFaceOffsetY}px
+            </div>
+            <input
+              type="range"
+              min="-540"
+              max="540"
+              step="1"
+              value={emotionFaceOffsetY}
+              onChange={(e) =>
+                settingsStore.setState({
+                  emotionFaceOffsetY: parseInt(e.target.value, 10),
+                })
+              }
+              className="mt-2 mb-4 input-range"
+            />
+            <TextButton
+              onClick={() =>
+                settingsStore.setState({
+                  emotionFaceScale: 1.0,
+                  emotionFaceOffsetX: 0,
+                  emotionFaceOffsetY: 0,
+                })
+              }
+            >
+              {i18n.language === 'ja'
+                ? '大きさ・位置をリセット'
+                : 'Reset scale and position'}
             </TextButton>
           </div>
         </>
